@@ -4,126 +4,142 @@ use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
 
-test('team member roles can be updated by owners', function () {
-    $owner = User::factory()->create();
-    $member = User::factory()->create();
-    $team = Team::factory()->create();
+function memberRole(Team $team, User $user): string
+{
+    return $team->members()->where('user_id', $user->id)->first()->pivot->role->value;
+}
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
-
-    $response = $this
-        ->actingAs($owner)
-        ->patch(route('teams.members.update', [$team, $member]), [
-            'role' => TeamRole::Admin->value,
-        ]);
-
-    $response->assertRedirect(route('teams.edit', $team));
-
-    expect($team->members()->where('user_id', $member->id)->first()->pivot->role->value)->toEqual(TeamRole::Admin->value);
-});
-
-test('team member roles cannot be updated by non owners', function () {
-    $owner = User::factory()->create();
+test('team member roles can be updated by admins', function () {
     $admin = User::factory()->create();
-    $member = User::factory()->create();
+    $teacher = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($admin)
-        ->patch(route('teams.members.update', [$team, $member]), [
-            'role' => TeamRole::Admin->value,
-        ]);
+    $this->actingAs($admin)
+        ->patch(route('teams.members.update', [$team, $teacher]), ['role' => TeamRole::Admin->value])
+        ->assertRedirect(route('teams.edit', $team));
 
-    $response->assertForbidden();
+    expect(memberRole($team, $teacher))->toBe(TeamRole::Admin->value);
 });
 
-test('team members can be removed by owners', function () {
-    $owner = User::factory()->create();
-    $member = User::factory()->create();
-    $team = Team::factory()->create();
-
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
-
-    $response = $this
-        ->actingAs($owner)
-        ->delete(route('teams.members.destroy', [$team, $member]));
-
-    $response->assertRedirect(route('teams.edit', $team));
-
-    expect($member->fresh()->belongsToTeam($team))->toBeFalse();
-});
-
-test('team members cannot be removed by non owners', function () {
-    $owner = User::factory()->create();
+test('team member roles cannot be updated by teachers', function () {
     $admin = User::factory()->create();
-    $member = User::factory()->create();
+    $teacher = User::factory()->create();
+    $otherTeacher = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
+    $team->members()->attach($otherTeacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($admin)
-        ->delete(route('teams.members.destroy', [$team, $member]));
-
-    $response->assertForbidden();
+    $this->actingAs($teacher)
+        ->patch(route('teams.members.update', [$team, $otherTeacher]), ['role' => TeamRole::Admin->value])
+        ->assertForbidden();
 });
 
-test('team owner cannot be removed', function () {
-    $owner = User::factory()->create();
+test('team members can be removed by admins', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($owner)
-        ->delete(route('teams.members.destroy', [$team, $owner]));
+    $this->actingAs($admin)
+        ->delete(route('teams.members.destroy', [$team, $teacher]))
+        ->assertRedirect(route('teams.edit', $team));
 
-    $response->assertForbidden();
-
-    expect($owner->fresh()->belongsToTeam($team))->toBeTrue();
+    expect($teacher->fresh()->belongsToTeam($team))->toBeFalse();
 });
 
-test('team member role cannot be set to owner', function () {
-    $owner = User::factory()->create();
-    $member = User::factory()->create();
+test('team members cannot be removed by teachers', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
+    $otherTeacher = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
+    $team->members()->attach($otherTeacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($owner)
-        ->patch(route('teams.members.update', [$team, $member]), [
-            'role' => TeamRole::Owner->value,
-        ]);
-
-    $response->assertSessionHasErrors('role');
-
-    expect($team->members()->where('user_id', $member->id)->first()->pivot->role->value)->toEqual(TeamRole::Member->value);
+    $this->actingAs($teacher)
+        ->delete(route('teams.members.destroy', [$team, $otherTeacher]))
+        ->assertForbidden();
 });
 
-test('removed member current team is set to personal team', function () {
-    $owner = User::factory()->create();
-    $member = User::factory()->create();
-    $personalTeam = $member->personalTeam();
+test('an admin can be removed when another admin remains', function () {
+    $admin = User::factory()->create();
+    $otherAdmin = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Member->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($otherAdmin, ['role' => TeamRole::Admin->value]);
 
-    $member->update(['current_team_id' => $team->id]);
+    $this->actingAs($admin)
+        ->delete(route('teams.members.destroy', [$team, $otherAdmin]))
+        ->assertRedirect(route('teams.edit', $team));
 
-    $this
-        ->actingAs($owner)
-        ->delete(route('teams.members.destroy', [$team, $member]));
+    expect($otherAdmin->fresh()->belongsToTeam($team))->toBeFalse();
+});
 
-    expect($member->fresh()->current_team_id)->toEqual($personalTeam->id);
+test('the last admin cannot be removed', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
+    $team = Team::factory()->create();
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
+
+    $this->actingAs($admin)
+        ->delete(route('teams.members.destroy', [$team, $admin]))
+        ->assertForbidden();
+
+    expect($admin->fresh()->belongsToTeam($team))->toBeTrue();
+});
+
+test('the last admin cannot be demoted', function () {
+    $admin = User::factory()->create();
+    $team = Team::factory()->create();
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+
+    $this->actingAs($admin)
+        ->patch(route('teams.members.update', [$team, $admin]), ['role' => TeamRole::Teacher->value])
+        ->assertForbidden();
+
+    expect(memberRole($team, $admin))->toBe(TeamRole::Admin->value);
+});
+
+test('team member role cannot be set to an unknown role', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
+    $team = Team::factory()->create();
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
+
+    $this->actingAs($admin)
+        ->patch(route('teams.members.update', [$team, $teacher]), ['role' => 'owner'])
+        ->assertSessionHasErrors('role');
+
+    expect(memberRole($team, $teacher))->toBe(TeamRole::Teacher->value);
+});
+
+test('removed member current team falls back to another team', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
+    $remainingTeam = $teacher->currentTeam;
+    $team = Team::factory()->create();
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
+
+    $teacher->update(['current_team_id' => $team->id]);
+
+    $this->actingAs($admin)
+        ->delete(route('teams.members.destroy', [$team, $teacher]));
+
+    expect($teacher->fresh()->current_team_id)->toBe($remainingTeam->id);
 });
