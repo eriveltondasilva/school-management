@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import type { PropsWithChildren } from 'react';
+import type { ReactElement } from 'react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -17,12 +17,24 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { store } from '@/routes/teams';
 
-export default function CreateTeamModal({ children }: PropsWithChildren) {
-    const [open, setOpen] = useState(false);
+type CreateTeamModalProps = {
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    children?: ReactElement;
+};
+
+export default function CreateTeamModal({
+    open: controlledOpen,
+    onOpenChange,
+    children,
+}: CreateTeamModalProps) {
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+    const open = controlledOpen ?? uncontrolledOpen;
+    const setOpen = onOpenChange ?? setUncontrolledOpen;
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
+            {children ? <DialogTrigger render={children} /> : null}
             <DialogContent>
                 <Form
                     key={String(open)}
@@ -53,8 +65,10 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
                             </div>
 
                             <DialogFooter className="gap-2">
-                                <DialogClose asChild>
-                                    <Button variant="secondary">Cancel</Button>
+                                <DialogClose
+                                    render={<Button variant="secondary" />}
+                                >
+                                    Cancel
                                 </DialogClose>
 
                                 <Button
