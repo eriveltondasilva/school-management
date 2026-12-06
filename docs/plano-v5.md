@@ -1,4 +1,4 @@
-# Sistema de gestão escolar: plano revisado (v4)
+# Sistema de gestão escolar: plano revisado (v5)
 
 *Ensino Fundamental (4º ao 9º ano), Brasil. Consolida a v3 com a inspeção do starter kit (branch `teams`) e inclui a grade de horários na v1. Itens com **\[decidido\]** indicam decisões já fechadas.*
 
@@ -253,5 +253,9 @@ Ano/série = `GradeLevel`. A nota é a linha de `AssessmentResult` (não há mod
 
 ## Estado atual
 
-- Starter kit inspecionado (ver "Adaptação do starter kit").
-- Próximo passo: adaptar as migrations existentes do kit (etapa 1) e seguir a ordem acima.
+- Projeto criado (Laravel 13.44, PHP 8.5, PostgreSQL 18). Banco `pgsql` (também nos testes, em banco separado) e extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration.
+- **Etapa 1 das migrations concluída.** `teams` com as colunas da escola (sem `is_personal`, `timestampsTz`), `team_members` e `team_invitations` com CHECK de papel (`admin`, `teacher`) e índices nas FKs, `users.is_super_admin`.
+- **Kit adaptado** (ver "Adaptação do starter kit"): papéis `admin`/`teacher`, sem team pessoal, registro público desligado, team atual resolvido pela rota e nunca gravado pelo middleware, slug congelado, último admin protegido contra remoção e rebaixamento, `TeamPolicy` com criação só para super_admin e saída/exclusão bloqueadas.
+- **Testes em Pest adaptados:** 85 passando, incluindo a garantia de que o team da rota não altera `current_team_id`.
+- **Pendências herdadas do kit:** código morto de criar, excluir e sair de escola (rotas, controller e telas); rótulos em PT-BR (hoje "Admin"/"Teacher"); fluxo de aceitar convite e definir senha para usuário sem conta.
+- Próximo passo: fluxo do super_admin (rotas próprias fora de `{current_team}`, `EnsureSuperAdmin`, criar escola e convidar o primeiro admin, aceitar convite com definição de senha, comando para marcar o primeiro super_admin e limpeza do código morto). Depois, etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).

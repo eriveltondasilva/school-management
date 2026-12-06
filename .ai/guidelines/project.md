@@ -1,17 +1,29 @@
 # Sistema de gestão escolar
 
-Ensino Fundamental (4º ao 9º ano), Brasil. Plano completo em `docs/plano-v4.md`.
+Ensino Fundamental (4º ao 9º ano), Brasil. Plano completo em `docs/plano/` (índice e regras em `docs/plano/README.md`). Estado do projeto e notas em `docs/notas-de-implementacao.md`.
 
 ## Regra de trabalho
 
-- Antes de criar migration, model ou Action, leia a seção correspondente de `docs/plano-v4.md`. Não decida de memória.
+- Antes de criar migration, model ou Action, leia o arquivo do plano do domínio (mapa abaixo). Não decida de memória.
 - Itens marcados **[decidido]** no plano estão fechados: não reabra sem pedido explícito.
-- Siga a "Ordem das migrations" do plano. Ao concluir uma etapa, atualize "Estado atual" no plano.
-- Antes da primeira migration, inspecione o starter kit (papéis do team, team pessoal, convites, resolução do team atual).
+- Siga a "Ordem das migrations" (`docs/plano/README.md`). Ao concluir uma etapa, atualize "Estado atual" em `docs/notas-de-implementacao.md`.
+- O starter kit já foi inspecionado e adaptado (etapa 1 concluída). Não repita a inspeção.
+
+## Mapa do plano (`docs/plano/`)
+
+- `01-fundacao.md`: stack, ambiente, adaptação do kit, multi-tenancy, papéis, convenções, auditoria, LGPD.
+- `02-cadastros.md`: alunos, calendário, matriz curricular, turmas, matrícula.
+- `03-grade-e-frequencia.md`: grade de horários e frequência.
+- `04-avaliacao-e-fechamento.md`: esquemas de avaliação, notas, recuperação, fechamento, parecer.
+- `05-documentos-e-acesso.md`: boletim, histórico e rota pública.
 
 ## Stack
 
-Laravel 13, PostgreSQL 15+, Inertia + React/TS, Tailwind + shadcn/ui, Pest. Starter kit React com teams, adaptado: papéis `admin`/`teacher`, sem team pessoal, sem registro público.
+Laravel 13, PostgreSQL 18, Inertia + React/TS, Tailwind + shadcn/ui, Pest. Starter kit React com teams, adaptado: papéis `admin`/`teacher` (enum `TeamRole`, tabela `team_members`), sem team pessoal, sem registro público.
+
+## Ambiente
+
+Windows (Windows Terminal + Cmder) com Herd. `sed` não existe: edições em lote por script PHP. Testes rodam em PostgreSQL (`school_management_test`), nunca em SQLite.
 
 ## Convenções
 
@@ -27,7 +39,7 @@ Laravel 13, PostgreSQL 15+, Inertia + React/TS, Tailwind + shadcn/ui, Pest. Star
 ## Multi-tenancy (team = escola)
 
 - Todo registro escolar tem `team_id` via trait `BelongsToTeam` (global scope). Exceção: `grade_levels`.
-- O team atual vem da **rota**, nunca de estado persistido no usuário. A pertença é validada no route binding.
+- O team atual vem da **rota**, nunca de estado persistido no usuário. A pertença é validada no route binding. `users.current_team_id` só serve para redirecionar após o login e para a troca explícita.
 - Jobs, comandos, seeders e PDFs em fila recebem o team explicitamente.
 - Tabelas sensíveis (`enrollments`, `attendances`, `assessment_results`): unique `(team_id, id)` + FK composta. Todo recurso novo exige teste de isolamento entre duas escolas.
 
@@ -47,3 +59,4 @@ Laravel 13, PostgreSQL 15+, Inertia + React/TS, Tailwind + shadcn/ui, Pest. Star
 - `super_admin`: flag global, fora de qualquer team, sem acesso a dados escolares na v1.
 - `admin`: tudo na escola. `teacher`: notas, chamada e parecer nas suas turmas; não vê CPF nem documentos.
 - `homeroom_teacher_id` e `teaching_assignments.user_id` aceitam teacher **ou** admin do team.
+- Usuário sem conta entra por convite: recebe um link por e-mail e define a senha ali.
