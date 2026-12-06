@@ -22,6 +22,12 @@ class TeamMemberController extends Controller
 
         $newRole = TeamRole::from($request->validated('role'));
 
+        abort_if(
+            $newRole !== TeamRole::Admin && $team->isLastAdmin($user),
+            403,
+            __('The last admin cannot be demoted.'),
+        );
+
         $team->memberships()
             ->where('user_id', $user->id)
             ->firstOrFail()
@@ -39,14 +45,14 @@ class TeamMemberController extends Controller
     {
         Gate::authorize('removeMember', $team);
 
-        abort_if($team->owner()?->is($user), 403, __('The team owner cannot be removed.'));
+        abort_if($team->isLastAdmin($user), 403, __('The last admin cannot be removed.'));
 
         $team->memberships()
             ->where('user_id', $user->id)
             ->delete();
 
         if ($user->isCurrentTeam($team)) {
-            $user->switchTeam($user->personalTeam());
+            $user->update(['current_team_id' => $user->fallbackTeam()?->id]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Member removed.')]);

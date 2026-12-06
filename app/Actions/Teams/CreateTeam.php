@@ -2,32 +2,15 @@
 
 namespace App\Actions\Teams;
 
-use App\Enums\TeamRole;
 use App\Models\Team;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class CreateTeam
 {
     /**
-     * Create a new team and add the user as owner.
+     * Create a new school. Members join later through invitations.
      */
-    public function handle(User $user, string $name, bool $isPersonal = false): Team
+    public function handle(string $name): Team
     {
-        return DB::transaction(function () use ($user, $name, $isPersonal) {
-            $team = Team::create([
-                'name' => $name,
-                'is_personal' => $isPersonal,
-            ]);
-
-            $membership = $team->memberships()->create([
-                'user_id' => $user->id,
-                'role' => TeamRole::Owner,
-            ]);
-
-            $user->switchTeam($team);
-
-            return $team;
-        });
+        return Team::create(['name' => $name]);
     }
 }

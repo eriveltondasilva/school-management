@@ -18,7 +18,19 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
- * @property bool $is_personal
+ * @property string|null $inep_code
+ * @property string|null $cnpj
+ * @property string|null $maintainer_name
+ * @property string|null $street
+ * @property string|null $number
+ * @property string|null $district
+ * @property string|null $city
+ * @property string|null $state
+ * @property string|null $zip_code
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $authorization_act
+ * @property string|null $logo_path
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -26,7 +38,11 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $members
  */
-#[Fillable(['name', 'slug', 'is_personal'])]
+#[Fillable([
+    'name', 'slug', 'inep_code', 'cnpj', 'maintainer_name',
+    'street', 'number', 'district', 'city', 'state', 'zip_code',
+    'phone', 'email', 'authorization_act', 'logo_path',
+])]
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */
@@ -44,22 +60,17 @@ class Team extends Model
                 $team->slug = static::generateUniqueTeamSlug($team->name);
             }
         });
-
-        static::updating(function (Team $team) {
-            if ($team->isDirty('name')) {
-                $team->slug = static::generateUniqueTeamSlug($team->name, $team->id);
-            }
-        });
     }
 
     /**
-     * Get the team owner.
+     * Determine if the given user is the only admin left in this school.
      */
-    public function owner(): ?Model
+    public function isLastAdmin(User $user): bool
     {
-        return $this->members()
-            ->wherePivot('role', TeamRole::Owner->value)
-            ->first();
+        $admins = $this->memberships()->where('role', TeamRole::Admin->value);
+
+        return (clone $admins)->where('user_id', $user->id)->exists()
+            && ! (clone $admins)->where('user_id', '!=', $user->id)->exists();
     }
 
     /**
@@ -93,18 +104,6 @@ class Team extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(TeamInvitation::class);
-    }
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'is_personal' => 'boolean',
-        ];
     }
 
     /**

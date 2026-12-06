@@ -1,10 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { Eye, LogOut, Pencil, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { Eye, Pencil, Plus } from 'lucide-react';
 import CreateTeamModal from '@/components/create-team-modal';
 import Heading from '@/components/heading';
-import LeaveTeamModal from '@/components/leave-team-modal';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Tooltip,
@@ -20,14 +17,6 @@ type Props = {
 };
 
 export default function TeamsIndex({ teams }: Props) {
-    const [leaveTeamDialogOpen, setLeaveTeamDialogOpen] = useState(false);
-    const [teamLeaving, setTeamLeaving] = useState<Team | null>(null);
-
-    const openLeaveTeamDialog = (team: Team) => {
-        setTeamLeaving(team);
-        setLeaveTeamDialogOpen(true);
-    };
-
     return (
         <>
             <Head title="Teams" />
@@ -51,9 +40,6 @@ export default function TeamsIndex({ teams }: Props) {
 
                 <div className="space-y-3">
                     {teams.map((team) => {
-                        const canLeaveTeam =
-                            !team.isPersonal && team.role !== 'owner';
-
                         return (
                             <div
                                 key={team.id}
@@ -66,11 +52,6 @@ export default function TeamsIndex({ teams }: Props) {
                                             <span className="font-medium">
                                                 {team.name}
                                             </span>
-                                            {team.isPersonal ? (
-                                                <Badge variant="secondary">
-                                                    Personal
-                                                </Badge>
-                                            ) : null}
                                         </div>
                                         <span className="text-sm text-muted-foreground">
                                             {team.roleLabel}
@@ -80,29 +61,7 @@ export default function TeamsIndex({ teams }: Props) {
 
                                 <TooltipProvider>
                                     <div className="flex items-center gap-2">
-                                        {canLeaveTeam ? (
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        data-test="team-leave-button"
-                                                        onClick={() =>
-                                                            openLeaveTeamDialog(
-                                                                team,
-                                                            )
-                                                        }
-                                                    >
-                                                        <LogOut className="h-4 w-4" />
-                                                    </Button>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>Leave team</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        ) : null}
-
-                                        {team.role === 'member' ? (
+                                        {team.role === 'teacher' ? (
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
                                                     <Button
@@ -160,12 +119,6 @@ export default function TeamsIndex({ teams }: Props) {
                     ) : null}
                 </div>
             </div>
-
-            <LeaveTeamModal
-                team={teamLeaving}
-                open={leaveTeamDialogOpen}
-                onOpenChange={setLeaveTeamDialogOpen}
-            />
         </>
     );
 }

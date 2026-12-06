@@ -7,6 +7,7 @@ use App\Models\Team;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureTeamMembership
@@ -24,11 +25,26 @@ class EnsureTeamMembership
 
         $this->ensureTeamMemberHasRequiredRole($user, $team, $minimumRole);
 
-        if ($request->route('current_team') && ! $user->isCurrentTeam($team)) {
-            $user->switchTeam($team);
+        if ($request->route('current_team')) {
+            $this->useTeamForThisRequest($user, $team);
         }
 
         return $next($request);
+    }
+
+    /**
+     * Resolve the current team from the route for this request only.
+     *
+     * It is never persisted: two tabs on different schools would overwrite each
+     * other's current_team_id and later writes could land in the wrong school.
+     */
+    protected function useTeamForThisRequest(User $user, Team $team): void
+    {
+        $user->setAttribute('current_team_id', $team->id);
+        $user->syncOriginalAttribute('current_team_id');
+        $user->setRelation('currentTeam', $team);
+
+        URL::defaults(['current_team' => $team->slug, 'team' => $team->slug]);
     }
 
     /**

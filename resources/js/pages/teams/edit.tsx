@@ -196,8 +196,7 @@ export default function TeamEdit({
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    {member.role !== 'owner' &&
-                                    permissions.canUpdateMember ? (
+                                    {permissions.canUpdateMember ? (
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button
@@ -232,8 +231,7 @@ export default function TeamEdit({
                                         </Badge>
                                     )}
 
-                                    {member.role !== 'owner' &&
-                                    permissions.canRemoveMember ? (
+                                    {permissions.canRemoveMember ? (
                                         <TooltipProvider>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
@@ -320,7 +318,7 @@ export default function TeamEdit({
                     </div>
                 ) : null}
 
-                {permissions.canDeleteTeam && !team.isPersonal ? (
+                {permissions.canDeleteTeam ? (
                     <div className="space-y-6">
                         <Heading
                             variant="small"
@@ -370,7 +368,7 @@ export default function TeamEdit({
                 onOpenChange={setCancelInvitationDialogOpen}
             />
 
-            {permissions.canDeleteTeam && !team.isPersonal ? (
+            {permissions.canDeleteTeam ? (
                 <DeleteTeamModal
                     team={team}
                     open={deleteDialogOpen}
