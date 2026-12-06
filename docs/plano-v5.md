@@ -1,6 +1,6 @@
 # Sistema de gestão escolar: plano revisado (v5)
 
-*Ensino Fundamental (4º ao 9º ano), Brasil. Consolida a v3 com a inspeção do starter kit (branch `teams`) e inclui a grade de horários na v1. Itens com **\[decidido\]** indicam decisões já fechadas.*
+_Ensino Fundamental (4º ao 9º ano), Brasil. Consolida a v3 com a inspeção do starter kit (branch `teams`) e inclui a grade de horários na v1. Itens com **\[decidido\]** indicam decisões já fechadas._
 
 ## Stack
 

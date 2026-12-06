@@ -1,17 +1,17 @@
 # Sistema de gestão escolar: plano (v4)
 
-*Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. Itens com **\[decidido\]** indicam decisões já fechadas.*
+_Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. Itens com **\[decidido\]** indicam decisões já fechadas._
 
 ## Mapa do plano
 
-| Arquivo | Seções |
-|---|---|
-| `README.md` (este) | Decisões fechadas, Entidades, Ordem das migrations, Em aberto, regras de manutenção |
-| `01-fundacao.md` | Stack, Ambiente de desenvolvimento, Adaptação do starter kit, Multi-tenancy, Papéis e permissões, Convenções, Auditoria, Privacidade (LGPD) |
-| `02-cadastros.md` | Alunos e responsáveis, Período letivo e calendário, Séries e matriz curricular, Professores e turmas, Chave do aluno nas tabelas por turma, Matrícula |
-| `03-grade-e-frequencia.md` | Grade de horários, Frequência |
-| `04-avaliacao-e-fechamento.md` | Esquema de avaliação, Avaliações e notas, Recuperação, Fechamento e resultado, Parecer descritivo |
-| `05-documentos-e-acesso.md` | Documentos oficiais, Acesso público (alunos/responsáveis) |
+| Arquivo                        | Seções                                                                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md` (este)             | Decisões fechadas, Entidades, Ordem das migrations, Em aberto, regras de manutenção                                                                   |
+| `01-fundacao.md`               | Stack, Ambiente de desenvolvimento, Adaptação do starter kit, Multi-tenancy, Papéis e permissões, Convenções, Auditoria, Privacidade (LGPD)           |
+| `02-cadastros.md`              | Alunos e responsáveis, Período letivo e calendário, Séries e matriz curricular, Professores e turmas, Chave do aluno nas tabelas por turma, Matrícula |
+| `03-grade-e-frequencia.md`     | Grade de horários, Frequência                                                                                                                         |
+| `04-avaliacao-e-fechamento.md` | Esquema de avaliação, Avaliações e notas, Recuperação, Fechamento e resultado, Parecer descritivo                                                     |
+| `05-documentos-e-acesso.md`    | Documentos oficiais, Acesso público (alunos/responsáveis)                                                                                             |
 
 O estado do projeto (o que já foi feito e o próximo passo) fica em `docs/notas-de-implementacao.md`, fora do plano.
 
@@ -23,15 +23,17 @@ O plano é dividido em arquivos para a IA consultar só o que precisa. Estas reg
 2. **Avisar quando o plano precisar mudar.** Se uma decisão nova, uma descoberta ou uma correção alterar o que o plano diz, a IA avisa no fim da resposta, em um bloco próprio, e não altera nada em silêncio.
 3. **Nunca devolver o arquivo completo do plano.** Devolver só o trecho certo, neste formato:
 
-   > **Atualizar plano** em `docs/plano/<arquivo>.md`, seção "<título da seção>":
-   > - **Trocar** `<trecho antigo, o mínimo para localizar>` **por** `<trecho novo>`.
-   > - **Acrescentar** `<texto novo>` depois de `<linha de referência>`.
-   > - **Remover** `<trecho>`.
+    > **Atualizar plano** em `docs/plano/<arquivo>.md`, seção "<título da seção>":
+    >
+    > - **Trocar** `<trecho antigo, o mínimo para localizar>` **por** `<trecho novo>`.
+    > - **Acrescentar** `<texto novo>` depois de `<linha de referência>`.
+    > - **Remover** `<trecho>`.
 
-   Se a mudança atingir mais de metade da seção, devolver a seção inteira (título incluído) para substituir. Arquivo novo só quando uma seção nova não couber em nenhum existente.
+    Se a mudança atingir mais de metade da seção, devolver a seção inteira (título incluído) para substituir. Arquivo novo só quando uma seção nova não couber em nenhum existente.
+
 4. **Mesma regra para os outros arquivos vivos:**
-   - `docs/notas-de-implementacao.md`: avisar com "**Atualizar notas**", mesmo formato.
-   - `.ai/guidelines/project.md`: avisar com "**Atualizar guidelines**" quando a mudança tocar algo que o resumo repete (convenções, invariantes, papéis, stack). O resumo nunca traz decisão que não esteja no plano.
+    - `docs/notas-de-implementacao.md`: avisar com "**Atualizar notas**", mesmo formato.
+    - `.ai/guidelines/project.md`: avisar com "**Atualizar guidelines**" quando a mudança tocar algo que o resumo repete (convenções, invariantes, papéis, stack). O resumo nunca traz decisão que não esteja no plano.
 5. **Onde cada coisa vive.** Decisão de negócio ou de arquitetura vai para o plano. Fato de ambiente, ferramenta ou comportamento do kit vai para as notas. Quando uma nota virar regra, sobe para o plano e sai das notas.
 6. **Decisões marcadas [decidido] não se reabrem** sem pedido explícito. Se o código ou uma descoberta contradisser uma decisão, a IA aponta a divergência em vez de seguir em frente.
 7. **Os arquivos do projeto no Claude são somente leitura para a IA.** Mudanças só existem depois de o usuário aplicá-las no repositório e atualizar o arquivo no projeto. Em caso de divergência entre o arquivo e o que o usuário disser no chat, vale o que o usuário disser, e a IA aponta a diferença.
