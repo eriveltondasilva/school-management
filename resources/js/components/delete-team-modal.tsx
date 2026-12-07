@@ -1,7 +1,10 @@
-import { Form } from '@inertiajs/react';
-import { useState } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Form } from "@inertiajs/react";
+import { useState } from "react";
+
+import type { Team } from "@/types";
+
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -10,11 +13,10 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { destroy } from '@/routes/teams';
-import type { Team } from '@/types';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { destroy } from "@/routes/teams";
 
 type Props = {
     team: Team;
@@ -23,7 +25,7 @@ type Props = {
 };
 
 export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
-    const [confirmationName, setConfirmationName] = useState('');
+    const [confirmationName, setConfirmationName] = useState("");
 
     const canDeleteTeam = confirmationName === team.name;
 
@@ -31,7 +33,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
         onOpenChange(nextOpen);
 
         if (!nextOpen) {
-            setConfirmationName('');
+            setConfirmationName("");
         }
     };
 
@@ -49,17 +51,15 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                             <DialogHeader>
                                 <DialogTitle>Are you sure?</DialogTitle>
                                 <DialogDescription>
-                                    This action cannot be undone. This will
-                                    permanently delete the team{' '}
-                                    <strong>"{team.name}"</strong>.
+                                    This action cannot be undone. This will permanently delete the
+                                    team <strong>"{team.name}"</strong>.
                                 </DialogDescription>
                             </DialogHeader>
 
                             <div className="space-y-4 py-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="confirmation-name">
-                                        Type <strong>"{team.name}"</strong> to
-                                        confirm
+                                        Type <strong>"{team.name}"</strong> to confirm
                                     </Label>
                                     <Input
                                         id="confirmation-name"
@@ -67,9 +67,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                                         data-test="delete-team-name"
                                         value={confirmationName}
                                         onChange={(event) =>
-                                            setConfirmationName(
-                                                event.target.value,
-                                            )
+                                            setConfirmationName(event.target.value)
                                         }
                                         placeholder="Enter team name"
                                         autoComplete="off"
@@ -79,9 +77,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                             </div>
 
                             <DialogFooter className="gap-2">
-                                <DialogClose
-                                    render={<Button variant="secondary" />}
-                                >
+                                <DialogClose render={<Button variant="secondary" />}>
                                     Cancel
                                 </DialogClose>
 

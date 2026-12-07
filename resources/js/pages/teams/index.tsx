@@ -1,16 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
-import { Eye, Pencil, Plus } from 'lucide-react';
-import CreateTeamModal from '@/components/create-team-modal';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { edit, index } from '@/routes/teams';
-import type { Team } from '@/types';
+import { Head, Link } from "@inertiajs/react";
+import { Eye, Pencil, Plus } from "lucide-react";
+
+import type { Team } from "@/types";
+
+import CreateTeamModal from "@/components/create-team-modal";
+import Heading from "@/components/heading";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { edit, index } from "@/routes/teams";
 
 type Props = {
     teams: Team[];
@@ -49,9 +46,7 @@ export default function TeamsIndex({ teams }: Props) {
                                 <div className="flex items-center gap-4">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium">
-                                                {team.name}
-                                            </span>
+                                            <span className="font-medium">{team.name}</span>
                                         </div>
                                         <span className="text-sm text-muted-foreground">
                                             {team.roleLabel}
@@ -61,7 +56,7 @@ export default function TeamsIndex({ teams }: Props) {
 
                                 <TooltipProvider>
                                     <div className="flex items-center gap-2">
-                                        {team.role === 'teacher' ? (
+                                        {team.role === "teacher" ? (
                                             <Tooltip>
                                                 <TooltipTrigger
                                                     render={
@@ -70,13 +65,7 @@ export default function TeamsIndex({ teams }: Props) {
                                                             size="sm"
                                                             data-test="team-view-button"
                                                             nativeButton={false}
-                                                            render={
-                                                                <Link
-                                                                    href={edit(
-                                                                        team.slug,
-                                                                    )}
-                                                                />
-                                                            }
+                                                            render={<Link href={edit(team.slug)} />}
                                                         />
                                                     }
                                                 >
@@ -95,13 +84,7 @@ export default function TeamsIndex({ teams }: Props) {
                                                             size="sm"
                                                             data-test="team-edit-button"
                                                             nativeButton={false}
-                                                            render={
-                                                                <Link
-                                                                    href={edit(
-                                                                        team.slug,
-                                                                    )}
-                                                                />
-                                                            }
+                                                            render={<Link href={edit(team.slug)} />}
                                                         />
                                                     }
                                                 >
@@ -132,7 +115,7 @@ export default function TeamsIndex({ teams }: Props) {
 TeamsIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Teams',
+            title: "Teams",
             href: index(),
         },
     ],

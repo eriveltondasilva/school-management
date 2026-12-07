@@ -1,10 +1,12 @@
-import { InfoIcon } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import type { TeamInvitationContext } from '@/types';
+import { InfoIcon } from "lucide-react";
+
+import type { TeamInvitationContext } from "@/types";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Props = {
     invitation: TeamInvitationContext;
-    action: 'Log in' | 'Register';
+    action: "Log in" | "Register";
 };
 
 export default function TeamInvitationAlert({ invitation, action }: Props) {

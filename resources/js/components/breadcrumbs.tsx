@@ -1,5 +1,8 @@
-import { Link } from '@inertiajs/react';
-import { Fragment } from 'react';
+import { Link } from "@inertiajs/react";
+import { Fragment } from "react";
+
+import type { BreadcrumbItem as BreadcrumbItemType } from "@/types";
+
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -7,14 +10,9 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+} from "@/components/ui/breadcrumb";
 
-export function Breadcrumbs({
-    breadcrumbs,
-}: {
-    breadcrumbs: BreadcrumbItemType[];
-}) {
+export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[] }) {
     return (
         <>
             {breadcrumbs.length > 0 && (
@@ -27,15 +25,9 @@ export function Breadcrumbs({
                                 <Fragment key={index}>
                                     <BreadcrumbItem>
                                         {isLast ? (
-                                            <BreadcrumbPage>
-                                                {item.title}
-                                            </BreadcrumbPage>
+                                            <BreadcrumbPage>{item.title}</BreadcrumbPage>
                                         ) : (
-                                            <BreadcrumbLink
-                                                render={
-                                                    <Link href={item.href} />
-                                                }
-                                            >
+                                            <BreadcrumbLink render={<Link href={item.href} />}>
                                                 {item.title}
                                             </BreadcrumbLink>
                                         )}

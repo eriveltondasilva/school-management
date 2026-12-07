@@ -1,4 +1,4 @@
-export type TeamRole = 'admin' | 'teacher';
+export type TeamRole = "admin" | "teacher";
 
 export type Team = {
     id: number;

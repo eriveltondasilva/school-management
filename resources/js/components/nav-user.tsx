@@ -1,19 +1,20 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { usePage } from "@inertiajs/react";
+import { ChevronsUpDown } from "lucide-react";
+
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu";
 import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
-} from '@/components/ui/sidebar';
-import { UserInfo } from '@/components/user-info';
-import { UserMenuContent } from '@/components/user-menu-content';
-import { useIsMobile } from '@/hooks/use-mobile';
+} from "@/components/ui/sidebar";
+import { UserInfo } from "@/components/user-info";
+import { UserMenuContent } from "@/components/user-menu-content";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function NavUser() {
     const { auth, currentTeam } = usePage().props;
@@ -39,13 +40,7 @@ export function NavUser() {
                     <DropdownMenuContent
                         className="w-(--anchor-width) min-w-56 rounded-lg"
                         align="end"
-                        side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
-                        }
+                        side={isMobile ? "bottom" : state === "collapsed" ? "left" : "bottom"}
                     >
                         <UserMenuContent user={auth.user} />
                     </DropdownMenuContent>

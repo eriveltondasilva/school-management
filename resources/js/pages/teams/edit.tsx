@@ -1,39 +1,30 @@
-import { Form, Head, router } from '@inertiajs/react';
-import { ChevronDown, Mail, UserPlus, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import CancelInvitationModal from '@/components/cancel-invitation-modal';
-import DeleteTeamModal from '@/components/delete-team-modal';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import InviteMemberModal from '@/components/invite-member-modal';
-import RemoveMemberModal from '@/components/remove-member-modal';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Form, Head, router } from "@inertiajs/react";
+import { ChevronDown, Mail, UserPlus, X } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import type { RoleOption, Team, TeamInvitation, TeamMember, TeamPermissions } from "@/types";
+
+import CancelInvitationModal from "@/components/cancel-invitation-modal";
+import DeleteTeamModal from "@/components/delete-team-modal";
+import Heading from "@/components/heading";
+import InputError from "@/components/input-error";
+import InviteMemberModal from "@/components/invite-member-modal";
+import RemoveMemberModal from "@/components/remove-member-modal";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { useInitials } from '@/hooks/use-initials';
-import { edit, index, update } from '@/routes/teams';
-import { update as updateMember } from '@/routes/teams/members';
-import type {
-    RoleOption,
-    Team,
-    TeamInvitation,
-    TeamMember,
-    TeamPermissions,
-} from '@/types';
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useInitials } from "@/hooks/use-initials";
+import { edit, index, update } from "@/routes/teams";
+import { update as updateMember } from "@/routes/teams/members";
 
 type Props = {
     team: Team;
@@ -55,19 +46,12 @@ export default function TeamEdit({
     const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [removeMemberDialogOpen, setRemoveMemberDialogOpen] = useState(false);
-    const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(
-        null,
-    );
-    const [cancelInvitationDialogOpen, setCancelInvitationDialogOpen] =
-        useState(false);
-    const [invitationToCancel, setInvitationToCancel] =
-        useState<TeamInvitation | null>(null);
+    const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(null);
+    const [cancelInvitationDialogOpen, setCancelInvitationDialogOpen] = useState(false);
+    const [invitationToCancel, setInvitationToCancel] = useState<TeamInvitation | null>(null);
 
     const pageTitle = useMemo(
-        () =>
-            permissions.canUpdateTeam
-                ? `Edit ${team.name}`
-                : `View ${team.name}`,
+        () => (permissions.canUpdateTeam ? `Edit ${team.name}` : `View ${team.name}`),
         [permissions.canUpdateTeam, team.name],
     );
 
@@ -104,16 +88,11 @@ export default function TeamEdit({
                                 description="Update your team name and settings"
                             />
 
-                            <Form
-                                {...update.form(team.slug)}
-                                className="space-y-6"
-                            >
+                            <Form {...update.form(team.slug)} className="space-y-6">
                                 {({ errors, processing }) => (
                                     <>
                                         <div className="grid gap-2">
-                                            <Label htmlFor="name">
-                                                Team name
-                                            </Label>
+                                            <Label htmlFor="name">Team name</Label>
                                             <Input
                                                 id="name"
                                                 name="name"
@@ -151,8 +130,8 @@ export default function TeamEdit({
                             title="Team members"
                             description={
                                 permissions.canCreateInvitation
-                                    ? 'Manage who belongs to this team'
-                                    : ''
+                                    ? "Manage who belongs to this team"
+                                    : ""
                             }
                         />
 
@@ -176,19 +155,12 @@ export default function TeamEdit({
                                 <div className="flex items-center gap-4">
                                     <Avatar className="h-10 w-10">
                                         {member.avatar ? (
-                                            <AvatarImage
-                                                src={member.avatar}
-                                                alt={member.name}
-                                            />
+                                            <AvatarImage src={member.avatar} alt={member.name} />
                                         ) : null}
-                                        <AvatarFallback>
-                                            {getInitials(member.name)}
-                                        </AvatarFallback>
+                                        <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <div className="font-medium">
-                                            {member.name}
-                                        </div>
+                                        <div className="font-medium">{member.name}</div>
                                         <div className="text-sm text-muted-foreground">
                                             {member.email}
                                         </div>
@@ -216,10 +188,7 @@ export default function TeamEdit({
                                                         key={role.value}
                                                         data-test="member-role-option"
                                                         onClick={() =>
-                                                            updateMemberRole(
-                                                                member,
-                                                                role.value,
-                                                            )
+                                                            updateMemberRole(member, role.value)
                                                         }
                                                     >
                                                         {role.label}
@@ -228,9 +197,7 @@ export default function TeamEdit({
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     ) : (
-                                        <Badge variant="secondary">
-                                            {member.role_label}
-                                        </Badge>
+                                        <Badge variant="secondary">{member.role_label}</Badge>
                                     )}
 
                                     {permissions.canRemoveMember ? (
@@ -243,9 +210,7 @@ export default function TeamEdit({
                                                             size="sm"
                                                             data-test="member-remove-button"
                                                             onClick={() =>
-                                                                confirmRemoveMember(
-                                                                    member,
-                                                                )
+                                                                confirmRemoveMember(member)
                                                             }
                                                         />
                                                     }
@@ -284,9 +249,7 @@ export default function TeamEdit({
                                             <Mail className="h-5 w-5 text-muted-foreground" />
                                         </div>
                                         <div>
-                                            <div className="font-medium">
-                                                {invitation.email}
-                                            </div>
+                                            <div className="font-medium">{invitation.email}</div>
                                             <div className="text-sm text-muted-foreground">
                                                 {invitation.role_label}
                                             </div>
@@ -303,9 +266,7 @@ export default function TeamEdit({
                                                             size="sm"
                                                             data-test="invitation-cancel-button"
                                                             onClick={() =>
-                                                                confirmCancelInvitation(
-                                                                    invitation,
-                                                                )
+                                                                confirmCancelInvitation(invitation)
                                                             }
                                                         />
                                                     }
@@ -335,8 +296,7 @@ export default function TeamEdit({
                             <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
                                 <p className="font-medium">Warning</p>
                                 <p className="text-sm">
-                                    Please proceed with caution, this cannot be
-                                    undone.
+                                    Please proceed with caution, this cannot be undone.
                                 </p>
                             </div>
                             <Button
@@ -388,7 +348,7 @@ export default function TeamEdit({
 TeamEdit.layout = (props: { team: { name: string; slug: string } }) => ({
     breadcrumbs: [
         {
-            title: 'Teams',
+            title: "Teams",
             href: index(),
         },
         {

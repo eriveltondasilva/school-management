@@ -1,6 +1,9 @@
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { router } from "@inertiajs/react";
+import { useState } from "react";
+
+import type { Team, TeamMember } from "@/types";
+
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -9,9 +12,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { destroy as destroyMember } from '@/routes/teams/members';
-import type { Team, TeamMember } from '@/types';
+} from "@/components/ui/dialog";
+import { destroy as destroyMember } from "@/routes/teams/members";
 
 type Props = {
     team: Team;
@@ -20,12 +22,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function RemoveMemberModal({
-    team,
-    member,
-    open,
-    onOpenChange,
-}: Props) {
+export default function RemoveMemberModal({ team, member, open, onOpenChange }: Props) {
     const [processing, setProcessing] = useState(false);
 
     const removeMember = () => {
@@ -46,15 +43,13 @@ export default function RemoveMemberModal({
                 <DialogHeader>
                     <DialogTitle>Remove team member</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to remove{' '}
-                        <strong>{member?.name}</strong> from this team?
+                        Are you sure you want to remove <strong>{member?.name}</strong> from this
+                        team?
                     </DialogDescription>
                 </DialogHeader>
 
                 <DialogFooter className="gap-2">
-                    <DialogClose render={<Button variant="secondary" />}>
-                        Cancel
-                    </DialogClose>
+                    <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
 
                     <Button
                         variant="destructive"

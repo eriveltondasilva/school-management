@@ -1,8 +1,10 @@
-import { Form } from '@inertiajs/react';
-import type { ReactElement } from 'react';
-import { useState } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import type { ReactElement } from "react";
+
+import { Form } from "@inertiajs/react";
+import { useState } from "react";
+
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -12,10 +14,10 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { store } from '@/routes/teams';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { store } from "@/routes/teams";
 
 type CreateTeamModalProps = {
     open?: boolean;
@@ -47,8 +49,7 @@ export default function CreateTeamModal({
                             <DialogHeader>
                                 <DialogTitle>Create a new team</DialogTitle>
                                 <DialogDescription>
-                                    Create a new team to collaborate with
-                                    others.
+                                    Create a new team to collaborate with others.
                                 </DialogDescription>
                             </DialogHeader>
 
@@ -65,9 +66,7 @@ export default function CreateTeamModal({
                             </div>
 
                             <DialogFooter className="gap-2">
-                                <DialogClose
-                                    render={<Button variant="secondary" />}
-                                >
+                                <DialogClose render={<Button variant="secondary" />}>
                                     Cancel
                                 </DialogClose>
 

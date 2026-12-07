@@ -1,7 +1,10 @@
-import { Form } from '@inertiajs/react';
-import { useState } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Form } from "@inertiajs/react";
+import { useState } from "react";
+
+import type { RoleOption, Team } from "@/types";
+
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -10,18 +13,17 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/ui/select';
-import { store as storeInvitation } from '@/routes/teams/invitations';
-import type { RoleOption, Team } from '@/types';
+} from "@/components/ui/select";
+import { store as storeInvitation } from "@/routes/teams/invitations";
 
 type Props = {
     team: Team;
@@ -30,19 +32,14 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function InviteMemberModal({
-    team,
-    availableRoles,
-    open,
-    onOpenChange,
-}: Props) {
-    const [inviteRole, setInviteRole] = useState<RoleOption['value']>('member');
+export default function InviteMemberModal({ team, availableRoles, open, onOpenChange }: Props) {
+    const [inviteRole, setInviteRole] = useState<RoleOption["value"]>("member");
 
     const handleOpenChange = (nextOpen: boolean) => {
         onOpenChange(nextOpen);
 
         if (!nextOpen) {
-            setInviteRole('member');
+            setInviteRole("member");
         }
     };
 
@@ -86,9 +83,7 @@ export default function InviteMemberModal({
                                         data-test="invite-role"
                                         value={inviteRole}
                                         onValueChange={(value) =>
-                                            setInviteRole(
-                                                value as RoleOption['value'],
-                                            )
+                                            setInviteRole(value as RoleOption["value"])
                                         }
                                     >
                                         <SelectTrigger className="w-full">
@@ -96,10 +91,7 @@ export default function InviteMemberModal({
                                         </SelectTrigger>
                                         <SelectContent>
                                             {availableRoles.map((role) => (
-                                                <SelectItem
-                                                    key={role.value}
-                                                    value={role.value}
-                                                >
+                                                <SelectItem key={role.value} value={role.value}>
                                                     {role.label}
                                                 </SelectItem>
                                             ))}
@@ -110,9 +102,7 @@ export default function InviteMemberModal({
                             </div>
 
                             <DialogFooter className="gap-2">
-                                <DialogClose
-                                    render={<Button variant="secondary" />}
-                                >
+                                <DialogClose render={<Button variant="secondary" />}>
                                     Cancel
                                 </DialogClose>
 
