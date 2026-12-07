@@ -46,6 +46,10 @@ final class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function ($user) {
+            if ($user->is_super_admin) {
+                return;
+            }
+
             $team = Team::factory()->create([
                 'name' => $user->name."'s School",
             ]);

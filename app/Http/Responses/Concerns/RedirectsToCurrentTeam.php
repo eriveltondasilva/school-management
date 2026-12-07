@@ -12,6 +12,11 @@ trait RedirectsToCurrentTeam
 {
     protected function redirectPathForCurrentTeam(Request $request, string $redirect): string
     {
+        // A super admin belongs to no school, so the post-login landing page is the platform area.
+        if ($request->user()?->is_super_admin) {
+            return route('admin.schools.index', absolute: false);
+        }
+
         $team = $this->currentTeam($request);
 
         URL::defaults(['current_team' => $team->slug]);
