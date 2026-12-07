@@ -11,7 +11,8 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "bun check --no-script"
+        "types:check": "bun check --no-script",
+        "prepare": "husky"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
@@ -40,6 +41,8 @@
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.11",
         "@types/node": "^26.6.11",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.0",
         "oxc-transform-react": "^0.156.0",
         "vite-plus": "1.8.0"
     },
@@ -54,5 +57,9 @@
     },
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx,mjs,cjs}": "oxlint",
+        "*": "oxfmt --no-error-on-unmatched-pattern"
     }
 }
