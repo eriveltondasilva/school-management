@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { BookOpen, FolderGit2, LayoutGrid } from "lucide-react";
+import { BookOpenIcon, FolderGit2Icon, LayoutGridIcon, SchoolIcon } from "lucide-react";
 
 import type { NavItem } from "@/types";
 
@@ -18,29 +18,29 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { dashboard } from "@/routes";
+import { index as schoolsIndex } from "@/routes/admin/schools";
 
 export function AppSidebar() {
     const page = usePage();
     const dashboardUrl = page.props.currentTeam ? dashboard(page.props.currentTeam.slug) : "/";
 
+    const isSuperAdmin = page.props.auth.user.is_super_admin === true;
+
     const mainNavItems: NavItem[] = [
-        {
-            title: "Dashboard",
-            href: dashboardUrl,
-            icon: LayoutGrid,
-        },
+        { title: "Dashboard", href: dashboardUrl, icon: LayoutGridIcon },
+        ...(isSuperAdmin ? [{ title: "Escolas", href: schoolsIndex(), icon: SchoolIcon }] : []),
     ];
 
     const footerNavItems: NavItem[] = [
         {
             title: "Repository",
             href: "https://github.com/laravel/react-starter-kit",
-            icon: FolderGit2,
+            icon: FolderGit2Icon,
         },
         {
             title: "Documentation",
             href: "https://laravel.com/docs/starter-kits#react",
-            icon: BookOpen,
+            icon: BookOpenIcon,
         },
     ];
 
