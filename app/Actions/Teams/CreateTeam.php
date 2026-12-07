@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Teams;
 
 use App\Models\Team;
 
-class CreateTeam
+final class CreateTeam
 {
     /**
      * Create a new school. Members join later through invitations.

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use App\Enums\TeamRole;
@@ -10,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureTeamMembership
+final class EnsureTeamMembership
 {
     /**
      * Handle an incoming request.
@@ -38,7 +40,7 @@ class EnsureTeamMembership
      * It is never persisted: two tabs on different schools would overwrite each
      * other's current_team_id and later writes could land in the wrong school.
      */
-    protected function useTeamForThisRequest(User $user, Team $team): void
+    private function useTeamForThisRequest(User $user, Team $team): void
     {
         $user->setAttribute('current_team_id', $team->id);
         $user->syncOriginalAttribute('current_team_id');
@@ -50,7 +52,7 @@ class EnsureTeamMembership
     /**
      * Ensure the given user has at least the given role, if applicable.
      */
-    protected function ensureTeamMemberHasRequiredRole(User $user, Team $team, ?string $minimumRole): void
+    private function ensureTeamMemberHasRequiredRole(User $user, Team $team, ?string $minimumRole): void
     {
         if ($minimumRole === null) {
             return;
@@ -71,7 +73,7 @@ class EnsureTeamMembership
     /**
      * Get the team associated with the request.
      */
-    protected function team(Request $request): ?Team
+    private function team(Request $request): ?Team
     {
         $team = $request->route('current_team') ?? $request->route('team');
 

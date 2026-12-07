@@ -1,11 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Enums;
 
 enum TeamRole: string
 {
     case Admin = 'admin';
     case Teacher = 'teacher';
+
+    /**
+     * Get the roles that can be assigned to team members.
+     *
+     * @return array<array{value: string, label: string}>
+     */
+    public static function assignable(): array
+    {
+        return collect(self::cases())
+            ->map(fn (self $role) => ['value' => $role->value, 'label' => $role->label()])
+            ->values()
+            ->toArray();
+    }
 
     /**
      * Get the display label for the role.
@@ -61,18 +76,5 @@ enum TeamRole: string
     public function isAtLeast(TeamRole $role): bool
     {
         return $this->level() >= $role->level();
-    }
-
-    /**
-     * Get the roles that can be assigned to team members.
-     *
-     * @return array<array{value: string, label: string}>
-     */
-    public static function assignable(): array
-    {
-        return collect(self::cases())
-            ->map(fn (self $role) => ['value' => $role->value, 'label' => $role->label()])
-            ->values()
-            ->toArray();
     }
 }
