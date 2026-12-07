@@ -24,9 +24,9 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware('guest')->group(function () {
     Route::get('invitations/{invitation}/join', [AcceptInvitationController::class, 'show'])->name('invitations.join.show');
     Route::post('invitations/{invitation}/join', [AcceptInvitationController::class, 'store'])
-        ->middleware('throttle:6,1')->name('invitations.join.store');
+        ->middleware('throttle:6,1')
+        ->name('invitations.join.store');
 });
 
-// #
 require __DIR__.'/admin.php';
 require __DIR__.'/settings.php';
