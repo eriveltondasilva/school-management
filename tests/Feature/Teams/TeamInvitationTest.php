@@ -12,19 +12,17 @@ use Illuminate\Support\Facades\Notification;
 test('team invitations can be created', function () {
     Notification::fake();
 
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
-    $response = $this
-        ->actingAs($owner)
+    $this->actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
-        ]);
-
-    $response->assertRedirect(route('teams.edit', $team));
+        ])
+        ->assertRedirect(route('teams.edit', $team));
 
     $this->assertDatabaseHas('team_invitations', [
         'team_id' => $team->id,
@@ -34,161 +32,149 @@ test('team invitations can be created', function () {
 });
 
 test('invitation email for existing users uses login route', function () {
-    $owner = User::factory()->create();
-    $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
+    $admin = User::factory()->create();
+    User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
-        'email' => $invitedUser->email,
-        'invited_by' => $owner->id,
-    ]);
-
-    $mail = (new TeamInvitationNotification($invitation))->toMail($invitedUser);
-
-    expect($mail->actionUrl)->toBe(route('login', ['invitation' => $invitation->code]));
-    $this->assertStringContainsString('dashboard', implode(' ', $mail->introLines));
-});
-
-test('invitation email for unknown users uses login route', function () {
-    $owner = User::factory()->create();
-    $team = Team::factory()->create();
-
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
-
-    $invitation = TeamInvitation::factory()->create([
-        'team_id' => $team->id,
-        'email' => 'unknown@example.com',
-        'invited_by' => $owner->id,
+        'email' => 'invited@example.com',
+        'invited_by' => $admin->id,
     ]);
 
     $mail = (new TeamInvitationNotification($invitation))->toMail((object) []);
 
     expect($mail->actionUrl)->toBe(route('login', ['invitation' => $invitation->code]));
-    $this->assertStringContainsString('log in', mb_strtolower(implode(' ', $mail->introLines)));
+    expect(mb_strtolower(implode(' ', $mail->introLines)))->toContain('log in');
+});
+
+test('invitation email for unknown users links to the password page', function () {
+    $admin = User::factory()->create();
+    $team = Team::factory()->create();
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+
+    $invitation = TeamInvitation::factory()->create([
+        'team_id' => $team->id,
+        'email' => 'unknown@example.com',
+        'invited_by' => $admin->id,
+    ]);
+
+    $mail = (new TeamInvitationNotification($invitation))->toMail((object) []);
+
+    expect($mail->actionUrl)->toBe(route('invitations.join.show', $invitation->code));
+    expect(mb_strtolower(implode(' ', $mail->introLines)))->toContain('password');
 });
 
 test('team invitations can be created by admins', function () {
     Notification::fake();
 
-    $owner = User::factory()->create();
+    $firstAdmin = User::factory()->create();
     $admin = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($firstAdmin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
-    $response = $this
-        ->actingAs($admin)
+    $this->actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
-        ]);
-
-    $response->assertRedirect(route('teams.edit', $team));
+        ])
+        ->assertRedirect(route('teams.edit', $team));
 });
 
 test('existing team members cannot be invited', function () {
     Notification::fake();
 
-    $owner = User::factory()->create();
-    $member = User::factory()->create(['email' => 'member@example.com']);
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create(['email' => 'teacher@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Teacher->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($owner)
+    $this->actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
-            'email' => 'member@example.com',
+            'email' => 'teacher@example.com',
             'role' => TeamRole::Teacher->value,
-        ]);
-
-    $response->assertSessionHasErrors('email');
+        ])
+        ->assertSessionHasErrors('email');
 });
 
 test('duplicate invitations cannot be created', function () {
     Notification::fake();
 
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $team = Team::factory()->create();
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     TeamInvitation::factory()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($owner)
+    $this->actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
-        ]);
-
-    $response->assertSessionHasErrors('email');
+        ])
+        ->assertSessionHasErrors('email');
 });
 
-test('team invitations cannot be created by members', function () {
-    $owner = User::factory()->create();
-    $member = User::factory()->create();
+test('team invitations cannot be created by teachers', function () {
+    $admin = User::factory()->create();
+    $teacher = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
-    $team->members()->attach($member, ['role' => TeamRole::Teacher->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $response = $this
-        ->actingAs($member)
+    $this->actingAs($teacher)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
-        ]);
-
-    $response->assertForbidden();
+        ])
+        ->assertForbidden();
 });
 
-test('team invitations can be cancelled by owners', function () {
-    $owner = User::factory()->create();
+test('team invitations can be cancelled by admins', function () {
+    $admin = User::factory()->create();
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($owner)
-        ->delete(route('teams.invitations.destroy', [$team, $invitation]));
+    $this->actingAs($admin)
+        ->delete(route('teams.invitations.destroy', [$team, $invitation]))
+        ->assertRedirect(route('teams.edit', $team));
 
-    $response->assertRedirect(route('teams.edit', $team));
-
-    $this->assertDatabaseMissing('team_invitations', [
-        'id' => $invitation->id,
-    ]);
+    $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations can be accepted', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
         'role' => TeamRole::Teacher,
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
+    $response = $this->actingAs($invitedUser)
         ->post(route('invitations.accept', $invitation));
 
     $response->assertRedirect(route('dashboard'));
@@ -199,117 +185,101 @@ test('team invitations can be accepted', function () {
 });
 
 test('team invitations can be declined by the invited user', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
-        ->delete(route('invitations.decline', $invitation));
+    $this->actingAs($invitedUser)
+        ->delete(route('invitations.decline', $invitation))
+        ->assertRedirect(route('dashboard'));
 
-    $response->assertRedirect(route('dashboard'));
-
-    $this->assertDatabaseMissing('team_invitations', [
-        'id' => $invitation->id,
-    ]);
+    $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations cannot be declined by uninvited user', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $uninvitedUser = User::factory()->create(['email' => 'uninvited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($uninvitedUser)
-        ->delete(route('invitations.decline', $invitation));
+    $this->actingAs($uninvitedUser)
+        ->delete(route('invitations.decline', $invitation))
+        ->assertSessionHasErrors('invitation');
 
-    $response->assertSessionHasErrors('invitation');
-
-    $this->assertDatabaseHas('team_invitations', [
-        'id' => $invitation->id,
-    ]);
+    $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
 test('accepted team invitations cannot be declined', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->accepted()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
-        ->delete(route('invitations.decline', $invitation));
+    $this->actingAs($invitedUser)
+        ->delete(route('invitations.decline', $invitation))
+        ->assertSessionHasErrors('invitation');
 
-    $response->assertSessionHasErrors('invitation');
-
-    $this->assertDatabaseHas('team_invitations', [
-        'id' => $invitation->id,
-    ]);
+    $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations cannot be accepted by uninvited user', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $uninvitedUser = User::factory()->create(['email' => 'uninvited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($uninvitedUser)
-        ->post(route('invitations.accept', $invitation));
-
-    $response->assertSessionHasErrors('invitation');
+    $this->actingAs($uninvitedUser)
+        ->post(route('invitations.accept', $invitation))
+        ->assertSessionHasErrors('invitation');
 
     expect($uninvitedUser->fresh()->belongsToTeam($team))->toBeFalse();
 });
 
 test('expired invitations cannot be accepted', function () {
-    $owner = User::factory()->create();
+    $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
 
-    $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
+    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
     $invitation = TeamInvitation::factory()->expired()->create([
         'team_id' => $team->id,
         'email' => 'invited@example.com',
-        'invited_by' => $owner->id,
+        'invited_by' => $admin->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
-        ->post(route('invitations.accept', $invitation));
-
-    $response->assertSessionHasErrors('invitation');
+    $this->actingAs($invitedUser)
+        ->post(route('invitations.accept', $invitation))
+        ->assertSessionHasErrors('invitation');
 
     expect($invitedUser->fresh()->belongsToTeam($team))->toBeFalse();
 });
