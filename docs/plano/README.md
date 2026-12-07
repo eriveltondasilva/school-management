@@ -42,7 +42,7 @@ O plano é dividido em arquivos para a IA consultar só o que precisa. Estas reg
 
 1. **Isolamento entre escolas.** Decidido: validação por team em toda Action/Rule, unique `(team_id, id)` e FK composta nas tabelas sensíveis (`enrollments`, `attendances`, `assessment_results`), e teste de isolamento entre duas escolas.
 2. **Team atual.** Derivado da rota, nunca de estado persistido no usuário (duas abas em escolas diferentes gravariam no team errado). O current\_team\_id serve só para redirecionar após o login, e a pertença ao team é validada no route binding. O `EnsureTeamMembership` do kit chama `switchTeam()` (grava `current_team_id`) a cada requisição: remover essa chamada.
-3. **`school_days`.** Materializado: uma Action gera os dias úteis dentro dos períodos; o admin marca os não letivos. Ao mudar as datas de um período, a Action faz merge (mantém as marcações do admin) e recusa a mudança que exclua dia com chamada.
+3. **`school_days`.** Materializado: uma Action gera os dias úteis dentro dos períodos; o admin registra feriados, recessos e sábados letivos em `calendar_events`, e a Action `SyncSchoolDays` mantém `school_days` em sincronia (ver 11). Ao mudar as datas de um período, a Action faz merge (mantém as marcações do admin) e recusa a mudança que exclua dia com chamada.
 4. **Responsável por disciplina.** Atribuição; senão regente; senão "sem professor", visível no painel de pendências. Cobre os anos iniciais (o regente atende tudo) e os finais (a atribuição é obrigatória).
 5. **Conceito antes do fechamento.** Linha rascunho em `period_results` (`closed_at` nulo) que o professor edita; o fechamento a trava. Reabrir volta ao rascunho, mantendo o conceito.
 6. **`pending` e `exempt`.** Adotar os dois: pending = aluno com período sem resultado; exempt = período dispensado, fora da média anual. Detalhes em "Fechamento e resultado".
@@ -50,10 +50,11 @@ O plano é dividido em arquivos para a IA consultar só o que precisa. Estas reg
 8. **LGPD.** A escola é a controladora e o sistema, o operador: contrato simples (finalidades, segurança, devolução dos dados), encarregado indicado por cada escola e coleta mínima. Validar com advogado (ver "Privacidade").
 9. **Grade de horários.** Incluída na v1 por pedido da escola piloto: só para turmas por aula, com aulas previstas calculadas na hora (sem materializar), versões por vigência e exceções em tabela própria. Detalhes em "Grade de horários". Decidido: um quadro de horários por turno.
 10. **Convite para usuário sem conta.** Link enviado por e-mail: o convidado abre o link e define a senha (sem senha temporária, sem registro público). Decidido. Detalhes em "Adaptação do starter kit".
+11. **Calendário.** `calendar_events` é a fonte editável (feriados, recessos, reuniões, eventos, sábados letivos, com `effect`); `school_days` continua materializado como resultado calculado, para o denominador e a pendência serem um `COUNT` indexado e para o histórico não mudar em silêncio. Detalhes em "Período letivo e calendário".
 
 ## Entidades
 
-Team, SchoolSignatory, AcademicYear, AcademicPeriod, SchoolDay, GradeLevel, Classroom, ClassroomPeriodClosure, Subject, GradeLevelSubject, ClassroomSubject, Student, Guardian, Enrollment, TeachingAssignment, LessonSlot, ClassroomTimetable, TimetableEntry, LessonException, Attendance, GradingScheme, GradingSchemeConcept, Assessment, AssessmentResult, PeriodResult, SubjectResult, EnrollmentPeriodRemark, AuditLog, IssuedDocument.
+Team, SchoolSignatory, AcademicYear, AcademicPeriod, CalendarEvent, SchoolDay, GradeLevel, Classroom, ClassroomPeriodClosure, Subject, GradeLevelSubject, ClassroomSubject, Student, Guardian, Enrollment, TeachingAssignment, LessonSlot, ClassroomTimetable, TimetableEntry, LessonException, Attendance, GradingScheme, GradingSchemeConcept, Assessment, AssessmentResult, PeriodResult, SubjectResult, EnrollmentPeriodRemark, AuditLog, IssuedDocument.
 
 Ano/série = `GradeLevel`. A nota é a linha de `AssessmentResult` (não há model `Grade`).
 
@@ -61,7 +62,7 @@ Ano/série = `GradeLevel`. A nota é a linha de `AssessmentResult` (não há mod
 
 1. Kit adaptado (editar as migrations existentes `create_teams_table` e `add_current_team_id_to_users_table`, sem criar do zero): `teams` com colunas da escola e sem `is_personal`, `team_members.role` com `admin`/`teacher`, `users.is_super_admin`, `timestampsTz()`.
 2. `grade_levels` + seed, `school_signatories`.
-3. `academic_years`, `academic_periods`, `school_days`.
+3. `academic_years`, `academic_periods`, `calendar_events`, `school_days` (`calendar_events` antes, por causa da FK de `school_days.calendar_event_id`).
 4. `subjects`, `grading_schemes`, `grading_scheme_concepts`.
 5. `grade_level_subjects`, `classrooms`, `classroom_subjects`, `teaching_assignments`.
 6. `students`, `guardians`, `enrollments`.

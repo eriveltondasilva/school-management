@@ -62,7 +62,7 @@ Aplicada na etapa 1, exceto o fluxo de convite e a limpeza do código morto de c
 ## Auditoria
 
 - `audit_logs` (team, user\_id nullable, ip, auditable\_type/id com `morphMap`, ação, `before`/`after` em `jsonb`, quando). Tabela append-only (sem UPDATE/DELETE para a role da aplicação, ou trigger).
-- Eventos: sobrescrita do resultado, reabrir período, reabrir ano, editar nota em período reaberto, alterar chamada passada, troca de papel ou remoção de membro, alteração de CPF e dados do aluno, regeneração do `public_token`, emissão de documento, mudança de esquema, nova versão da grade, cancelamento ou substituição de aula e ações do super\_admin.
+- Eventos: sobrescrita do resultado, reabrir período, reabrir ano, editar nota em período reaberto, alterar chamada passada, troca de papel ou remoção de membro, alteração de CPF e dados do aluno, regeneração do `public_token`, emissão de documento, mudança de esquema, nova versão da grade, criação, edição e remoção de evento do calendário com efeito letivo, cancelamento ou substituição de aula e ações do super\_admin.
 
 ## Privacidade (LGPD)
 

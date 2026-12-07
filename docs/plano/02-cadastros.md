@@ -17,7 +17,22 @@
 - `academic_years` (team, year, start\_date, end\_date), unique `(team_id, year)`.
 - `academic_periods` (nome, início, fim, position, weight padrão 1). Sem tipo fixo (configurável por escola). Unique `(academic_year_id, position)` e exclusion constraint com `daterange` (extensão `btree_gist`) contra sobreposição.
 - O `weight` congela com avaliação ou fechamento. As datas só mudam se nenhuma chamada ou avaliação ficar fora do novo intervalo e o período não tiver fechamento.
-- `school_days` materializado (team, academic\_year, `classroom_id` nullable, date, `is_instructional`, description, follows\_weekday). Nulo em `classroom_id` = escola toda; a exceção por turma (excursão, obra) é uma linha com `classroom_id`. Unique parcial por `(team_id, academic_year_id, date)` quando `classroom_id` é nulo, e por `(classroom_id, date)` quando não é. Em sábado letivo ou reposição de feriado, follows\_weekday indica qual dia da semana a grade segue e é obrigatório quando o dia da semana da data não tem grade (turmas por aula).
+- `school_days` materializado e **derivado** de `calendar_events`: ninguém escreve nele fora da Action `SyncSchoolDays`. Colunas: team, academic\_year, `classroom_id` nullable, `calendar_event_id` nullable (origem), date, `is_instructional`, description, follows\_weekday. Nulo em `classroom_id` = escola toda; a exceção por turma (excursão, obra) é uma linha com `classroom_id`. Unique parcial por `(team_id, academic_year_id, date)` quando `classroom_id` é nulo, e por `(classroom_id, date)` quando não é. Em sábado letivo ou reposição de feriado, follows\_weekday indica qual dia da semana a grade segue e é obrigatório quando o dia da semana da data não tem grade (turmas por aula).
+- `calendar_events` (team, academic\_year, `classroom_id` nullable, title, `type`, start\_date, end\_date, `effect`, follows\_weekday nullable, created\_by). É a única tela de edição do calendário: o admin cria, edita e apaga; o professor só lê.
+    - `type`: `holiday` | `recess` | `makeup_day` | `event` | `meeting` (`string` + CHECK, com PHP backed enum).
+    - `effect`: `none` (só exibição), `non_instructional` (derruba o dia letivo) ou `instructional` (sábado letivo, reposição). Separa exibição de regra: eventos sem efeito nunca tocam o denominador da frequência.
+    - CHECKs: `end_date >= start_date`; `follows_weekday` só quando `effect = instructional`, e nesse caso `start_date = end_date`. Datas dentro do ano letivo (Action). Índice `(team_id, academic_year_id, start_date)`.
+    - `classroom_id` nulo = escola toda; preenchido = só aquela turma, com precedência sobre o evento da escola.
+    - Na mesma data e no mesmo escopo, não pode haver evento `instructional` junto com `non_instructional` (validado na Action).
+- **`SyncSchoolDays`** (Action idempotente, em transação). Roda ao criar, editar ou apagar evento com `effect` diferente de `none`, e ao mudar datas de período:
+    1. cada dia útil dentro dos períodos vira linha letiva;
+    2. evento `non_instructional` marca os dias do intervalo como `is_instructional = false`, com `description` = `title`;
+    3. evento `instructional` cria a linha (ex.: sábado) com `follows_weekday`;
+    4. evento com `classroom_id` gera linhas só da turma.
+
+    Se a sincronização tornasse não letivo, ou removesse, um dia que já tem chamada, a Action recusa tudo. A Action reescreve as linhas de `school_days` antes de apagar o evento (FK `calendar_event_id` com `restrictOnDelete`). Fim de semana sem efeito letivo não gera linha: feriado no sábado só aparece no calendário.
+- **Calendário do professor** = `calendar_events` (títulos, recessos, reuniões) + `school_days` (o que é letivo), filtrando eventos e exceções de turma pelas turmas dele. O vazio entre períodos sem evento aparece como recesso/férias só como fallback visual.
+- **Teste obrigatório:** reconstruir `school_days` a partir dos eventos e comparar com o estado atual.
 - Mínimos de 200 dias letivos e 800 horas: aviso na UI, não bloqueio.
 
 ## Séries e matriz curricular
