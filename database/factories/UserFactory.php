@@ -34,9 +34,11 @@ final class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => self::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            /* @chisel-2fa */
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            /* @end-chisel-2fa */
         ];
     }
 
@@ -46,6 +48,7 @@ final class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function ($user) {
+            // A super admin lives outside any school.
             if ($user->is_super_admin) {
                 return;
             }
@@ -82,6 +85,7 @@ final class UserFactory extends Factory
         ]);
     }
 
+    /* @chisel-2fa */
     /**
      * Indicate that the model has two-factor authentication configured.
      */
@@ -93,4 +97,5 @@ final class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+    /* @end-chisel-2fa */
 }

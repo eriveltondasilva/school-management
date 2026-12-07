@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { BookOpenIcon, FolderGit2Icon, LayoutGridIcon, SchoolIcon } from "lucide-react";
+import { BookOpen, FolderGit2, LayoutGrid, School } from "lucide-react";
 
 import type { NavItem } from "@/types";
 
@@ -27,20 +27,24 @@ export function AppSidebar() {
     const isSuperAdmin = page.props.auth.user.is_super_admin === true;
 
     const mainNavItems: NavItem[] = [
-        { title: "Dashboard", href: dashboardUrl, icon: LayoutGridIcon },
-        ...(isSuperAdmin ? [{ title: "Escolas", href: schoolsIndex(), icon: SchoolIcon }] : []),
+        {
+            title: "Dashboard",
+            href: dashboardUrl,
+            icon: LayoutGrid,
+        },
+        ...(isSuperAdmin ? [{ title: "Escolas", href: schoolsIndex(), icon: School }] : []),
     ];
 
     const footerNavItems: NavItem[] = [
         {
             title: "Repository",
             href: "https://github.com/laravel/react-starter-kit",
-            icon: FolderGit2Icon,
+            icon: FolderGit2,
         },
         {
             title: "Documentation",
             href: "https://laravel.com/docs/starter-kits#react",
-            icon: BookOpenIcon,
+            icon: BookOpen,
         },
     ];
 
@@ -49,8 +53,10 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" render={<Link href={dashboardUrl} prefetch />}>
-                            <AppLogo />
+                        <SidebarMenuButton size="lg" asChild>
+                            <Link href={dashboardUrl} prefetch>
+                                <AppLogo />
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

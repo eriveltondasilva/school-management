@@ -1,4 +1,5 @@
 import { Form, Head } from "@inertiajs/react";
+
 import Heading from "@/components/heading";
 import InputError from "@/components/input-error";
 import { Badge } from "@/components/ui/badge";
