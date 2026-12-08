@@ -38,7 +38,7 @@ export default defineConfig({
   },
   staged: {
     '*.{js,jsx,ts,tsx}': 'vp check --fix',
-    '*.{css,md,json,yaml,yml}': 'vp fmt',
+    '*.{css,md,json,yaml,yml}': 'vp fmt --no-error-on-unmatched-pattern',
     '*.php': 'php vendor/bin/pint',
   },
   lint: {
