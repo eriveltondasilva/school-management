@@ -1,122 +1,111 @@
-import { Head, Link } from "@inertiajs/react";
-import { Eye, Pencil, Plus } from "lucide-react";
+import { Head, Link } from '@inertiajs/react';
+import { Eye, Pencil } from 'lucide-react';
 
-import type { Team } from "@/types";
+import type { Team } from '@/types';
 
-import CreateTeamModal from "@/components/create-team-modal";
-import Heading from "@/components/heading";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { edit, index } from "@/routes/teams";
+import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { edit, index } from '@/routes/teams';
 
 type Props = {
-    teams: Team[];
+  teams: Team[];
 };
 
 export default function TeamsIndex({ teams }: Props) {
-    return (
-        <>
-            <Head title="Teams" />
+  return (
+    <>
+      <Head title="Teams" />
 
-            <h1 className="sr-only">Teams</h1>
+      <h1 className="sr-only">Teams</h1>
 
-            <div className="flex flex-col space-y-6">
-                <div className="flex items-center justify-between">
-                    <Heading
-                        variant="small"
-                        title="Teams"
-                        description="Manage your teams and team memberships"
-                    />
+      <div className="flex flex-col space-y-6">
+        <Heading
+          variant="small"
+          title="Teams"
+          description="Manage your teams and team memberships"
+        />
 
-                    <CreateTeamModal>
-                        <Button data-test="teams-new-team-button">
-                            <Plus /> New team
-                        </Button>
-                    </CreateTeamModal>
+        <div className="space-y-3">
+          {teams.map((team) => {
+            return (
+              <div
+                key={team.id}
+                data-test="team-row"
+                className="flex items-center justify-between gap-4 rounded-lg border p-4"
+              >
+                <div className="flex items-center gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{team.name}</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground">{team.roleLabel}</span>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                    {teams.map((team) => {
-                        return (
-                            <div
-                                key={team.id}
-                                data-test="team-row"
-                                className="flex items-center justify-between gap-4 rounded-lg border p-4"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-medium">{team.name}</span>
-                                        </div>
-                                        <span className="text-sm text-muted-foreground">
-                                            {team.roleLabel}
-                                        </span>
-                                    </div>
-                                </div>
+                <TooltipProvider>
+                  <div className="flex items-center gap-2">
+                    {team.role === 'teacher' ? (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              data-test="team-view-button"
+                              nativeButton={false}
+                              render={<Link href={edit(team.slug)} />}
+                            />
+                          }
+                        >
+                          <Eye className="h-4 w-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>View team</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              data-test="team-edit-button"
+                              nativeButton={false}
+                              render={<Link href={edit(team.slug)} />}
+                            />
+                          }
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Edit team</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
+                </TooltipProvider>
+              </div>
+            );
+          })}
 
-                                <TooltipProvider>
-                                    <div className="flex items-center gap-2">
-                                        {team.role === "teacher" ? (
-                                            <Tooltip>
-                                                <TooltipTrigger
-                                                    render={
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            data-test="team-view-button"
-                                                            nativeButton={false}
-                                                            render={<Link href={edit(team.slug)} />}
-                                                        />
-                                                    }
-                                                >
-                                                    <Eye className="h-4 w-4" />
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>View team</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        ) : (
-                                            <Tooltip>
-                                                <TooltipTrigger
-                                                    render={
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            data-test="team-edit-button"
-                                                            nativeButton={false}
-                                                            render={<Link href={edit(team.slug)} />}
-                                                        />
-                                                    }
-                                                >
-                                                    <Pencil className="h-4 w-4" />
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>Edit team</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        )}
-                                    </div>
-                                </TooltipProvider>
-                            </div>
-                        );
-                    })}
-
-                    {teams.length === 0 ? (
-                        <p className="py-8 text-center text-muted-foreground">
-                            You don't belong to any teams yet.
-                        </p>
-                    ) : null}
-                </div>
-            </div>
-        </>
-    );
+          {teams.length === 0 ? (
+            <p className="py-8 text-center text-muted-foreground">
+              You don't belong to any teams yet.
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
 }
 
 TeamsIndex.layout = {
-    breadcrumbs: [
-        {
-            title: "Teams",
-            href: index(),
-        },
-    ],
+  breadcrumbs: [
+    {
+      title: 'Teams',
+      href: index(),
+    },
+  ],
 };

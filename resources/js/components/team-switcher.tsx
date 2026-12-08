@@ -1,149 +1,118 @@
-import { router, usePage } from "@inertiajs/react";
-import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
-import { useState } from "react";
+import { router, usePage } from '@inertiajs/react';
+import { Check, ChevronsUpDown, Users } from 'lucide-react';
 
-import type { Team } from "@/types";
+import type { Team } from '@/types';
 
-import CreateTeamModal from "@/components/create-team-modal";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { switchMethod } from "@/routes/teams";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { switchMethod } from '@/routes/teams';
 
 type TeamSwitcherProps = {
-    inHeader?: boolean;
+  inHeader?: boolean;
 };
 
 export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
-    const page = usePage();
-    const isMobile = useIsMobile();
-    const [createTeamOpen, setCreateTeamOpen] = useState(false);
-    const currentTeam = page.props.currentTeam;
-    const teams = page.props.teams ?? [];
+  const page = usePage();
+  const isMobile = useIsMobile();
+  const currentTeam = page.props.currentTeam;
+  const teams = page.props.teams ?? [];
 
-    const switchTeam = (team: Team) => {
-        const previousTeamSlug = currentTeam?.slug;
+  const switchTeam = (team: Team) => {
+    const previousTeamSlug = currentTeam?.slug;
 
-        router.visit(switchMethod(team.slug), {
-            onFinish: () => {
-                if (!previousTeamSlug || typeof window === "undefined") {
-                    router.reload();
+    router.visit(switchMethod(team.slug), {
+      onFinish: () => {
+        if (!previousTeamSlug || typeof window === 'undefined') {
+          router.reload();
 
-                    return;
-                }
+          return;
+        }
 
-                const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-                const segment = `/${previousTeamSlug}`;
+        const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        const segment = `/${previousTeamSlug}`;
 
-                if (currentUrl.includes(segment)) {
-                    router.visit(currentUrl.replace(segment, `/${team.slug}`), {
-                        replace: true,
-                    });
+        if (currentUrl.includes(segment)) {
+          router.visit(currentUrl.replace(segment, `/${team.slug}`), {
+            replace: true,
+          });
 
-                    return;
-                }
+          return;
+        }
 
-                router.reload();
-            },
-        });
-    };
+        router.reload();
+      },
+    });
+  };
 
-    return (
-        <>
-            <DropdownMenu>
-                <DropdownMenuTrigger
-                    render={
-                        <Button
-                            variant="ghost"
-                            data-test="team-switcher-trigger"
-                            className={
-                                inHeader
-                                    ? "h-8 gap-1 px-2"
-                                    : "w-full justify-start px-2 has-[>svg]:px-2 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
-                            }
-                        />
-                    }
-                >
-                    <Users
-                        className={
-                            inHeader
-                                ? "hidden"
-                                : "hidden size-4 shrink-0 group-data-[collapsible=icon]:block"
-                        }
-                    />
-                    <div
-                        className={
-                            inHeader
-                                ? "grid flex-1 text-left text-sm leading-tight"
-                                : "grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden"
-                        }
-                    >
-                        <span
-                            className={
-                                inHeader
-                                    ? "max-w-[120px] truncate font-medium"
-                                    : "truncate font-semibold"
-                            }
-                        >
-                            {currentTeam?.name ?? "Select team"}
-                        </span>
-                    </div>
-                    <ChevronsUpDown
-                        className={
-                            inHeader
-                                ? "size-4 opacity-50"
-                                : "ml-auto group-data-[collapsible=icon]:hidden"
-                        }
-                    />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                    className={inHeader ? "w-56" : "w-(--anchor-width) min-w-56 rounded-lg"}
-                    side={inHeader ? undefined : isMobile ? "bottom" : "right"}
-                    align={inHeader ? "end" : "start"}
-                    sideOffset={inHeader ? undefined : 4}
-                >
-                    <DropdownMenuGroup>
-                        <DropdownMenuLabel className="text-xs text-muted-foreground">
-                            Teams
-                        </DropdownMenuLabel>
-                        {teams.map((team) => (
-                            <DropdownMenuItem
-                                key={team.id}
-                                data-test="team-switcher-item"
-                                className={
-                                    inHeader ? "cursor-pointer gap-2" : "cursor-pointer gap-2 p-2"
-                                }
-                                onClick={() => switchTeam(team)}
-                            >
-                                {team.name}
-                                {currentTeam?.id === team.id && (
-                                    <Check
-                                        className={inHeader ? "ml-auto size-4" : "ml-auto h-4 w-4"}
-                                    />
-                                )}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        data-test="team-switcher-new-team"
-                        className={inHeader ? "cursor-pointer gap-2" : "cursor-pointer gap-2 p-2"}
-                        onClick={() => setCreateTeamOpen(true)}
-                    >
-                        <Plus className={inHeader ? "size-4" : "h-4 w-4"} />
-                        <span className="text-muted-foreground">New team</span>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-            <CreateTeamModal open={createTeamOpen} onOpenChange={setCreateTeamOpen} />
-        </>
-    );
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            data-test="team-switcher-trigger"
+            className={
+              inHeader
+                ? 'h-8 gap-1 px-2'
+                : 'w-full justify-start px-2 has-[>svg]:px-2 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground'
+            }
+          />
+        }
+      >
+        <Users
+          className={
+            inHeader ? 'hidden' : 'hidden size-4 shrink-0 group-data-[collapsible=icon]:block'
+          }
+        />
+        <div
+          className={
+            inHeader
+              ? 'grid flex-1 text-left text-sm leading-tight'
+              : 'grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden'
+          }
+        >
+          <span
+            className={inHeader ? 'max-w-[120px] truncate font-medium' : 'truncate font-semibold'}
+          >
+            {currentTeam?.name ?? 'Select team'}
+          </span>
+        </div>
+        <ChevronsUpDown
+          className={
+            inHeader ? 'size-4 opacity-50' : 'ml-auto group-data-[collapsible=icon]:hidden'
+          }
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className={
+          inHeader ? 'w-56' : 'w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+        }
+        side={inHeader ? undefined : isMobile ? 'bottom' : 'right'}
+        align={inHeader ? 'end' : 'start'}
+        sideOffset={inHeader ? undefined : 4}
+      >
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Teams</DropdownMenuLabel>
+        {teams.map((team) => (
+          <DropdownMenuItem
+            key={team.id}
+            data-test="team-switcher-item"
+            className={inHeader ? 'cursor-pointer gap-2' : 'cursor-pointer gap-2 p-2'}
+            onSelect={() => switchTeam(team)}
+          >
+            {team.name}
+            {currentTeam?.id === team.id && (
+              <Check className={inHeader ? 'ml-auto size-4' : 'ml-auto h-4 w-4'} />
+            )}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

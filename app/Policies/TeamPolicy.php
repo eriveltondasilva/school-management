@@ -43,14 +43,6 @@ final class TeamPolicy
     }
 
     /**
-     * Determine whether the user can leave the team.
-     */
-    public function leave(User $user, Team $team): bool
-    {
-        return false;
-    }
-
-    /**
      * Determine whether the user can add a member to the team.
      */
     public function addMember(User $user, Team $team): bool
@@ -88,13 +80,5 @@ final class TeamPolicy
     public function cancelInvitation(User $user, Team $team): bool
     {
         return $user->hasTeamPermission($team, TeamPermission::CancelInvitation);
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Team $team): bool
-    {
-        return false;
     }
 }

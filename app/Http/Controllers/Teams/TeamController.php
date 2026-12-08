@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Teams;
 
-use App\Actions\Teams\CreateTeam;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Teams\DeleteTeamRequest;
 use App\Http\Requests\Teams\SaveTeamRequest;
 use App\Models\Membership;
 use App\Models\Team;
@@ -31,20 +29,6 @@ final class TeamController extends Controller
         return Inertia::render('teams/index', [
             'teams' => $user->toUserTeams(includeCurrent: true),
         ]);
-    }
-
-    /**
-     * Store a newly created team.
-     */
-    public function store(SaveTeamRequest $request, CreateTeam $createTeam): RedirectResponse
-    {
-        Gate::authorize('create', Team::class);
-
-        $team = $createTeam->handle($request->validated('name'));
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
-
-        return to_route('teams.edit', ['team' => $team->slug]);
     }
 
     /**
@@ -120,60 +104,5 @@ final class TeamController extends Controller
         $request->user()->switchTeam($team);
 
         return back();
-    }
-
-    /**
-     * Leave the specified team.
-     */
-    public function leave(Request $request, Team $team): RedirectResponse
-    {
-        Gate::authorize('leave', $team);
-
-        $user = $request->user();
-
-        $fallbackTeam = $user->isCurrentTeam($team)
-            ? $user->fallbackTeam($team)
-            : null;
-
-        $team->memberships()
-            ->where('user_id', $user->id)
-            ->delete();
-
-        if ($fallbackTeam) {
-            $user->switchTeam($fallbackTeam);
-        }
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('You left the team ":name"', ['name' => $team->name])]);
-
-        return to_route('teams.index');
-    }
-
-    /**
-     * Delete the specified team.
-     */
-    public function destroy(DeleteTeamRequest $request, Team $team): RedirectResponse
-    {
-        $user = $request->user();
-        $fallbackTeam = $user->isCurrentTeam($team)
-            ? $user->fallbackTeam($team)
-            : null;
-
-        DB::transaction(function () use ($user, $team) {
-            User::where('current_team_id', $team->id)
-                ->where('id', '!=', $user->id)
-                ->update(['current_team_id' => null]);
-
-            $team->invitations()->delete();
-            $team->memberships()->delete();
-            $team->delete();
-        });
-
-        if ($fallbackTeam) {
-            $user->switchTeam($fallbackTeam);
-        }
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Team deleted.')]);
-
-        return to_route('teams.index');
     }
 }
