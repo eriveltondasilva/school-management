@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Http\Request;
+
+// Models without team_id: kit models and global tables (see docs/plano/01-fundacao.md).
+$modelsOutsideTeamScope = [
+    'App\Models\Concerns',
+    'App\Models\User',
+    'App\Models\Team',
+    'App\Models\Membership',
+    'App\Models\TeamInvitation',
+    'App\Models\GradeLevel',
+];
+
+arch('todo model escolar usa BelongsToTeam', function () use ($modelsOutsideTeamScope) {
+    expect('App\Models')
+        ->toUseTrait('App\Models\Concerns\BelongsToTeam')
+        ->ignoring($modelsOutsideTeamScope);
+});
+
+arch('actions não dependem da camada HTTP', function () {
+    expect('App\Actions')
+        ->not->toUse([Request::class, 'App\Http'])
+        ->ignoring('App\Actions\Fortify');
+});
+
+arch('models não dependem de actions nem da camada HTTP', function () {
+    expect('App\Models')
+        ->not->toUse(['App\Actions', 'App\Http']);
+});
+
+arch('enums são backed por string', function () {
+    expect('App\Enums')->toBeStringBackedEnums();
+});
+
+arch('nomes de classes seguem o sufixo da camada', function () {
+    expect('App\Http\Controllers')->toHaveSuffix('Controller');
+    expect('App\Http\Requests')->toHaveSuffix('Request');
+    expect('App\Policies')->toHaveSuffix('Policy');
+});
+
+arch('sem código de depuração, eval ou env() fora de config', function () {
+    expect(['dd', 'dump', 'ray', 'var_dump', 'print_r', 'eval', 'die', 'exit', 'env'])
+        ->not->toBeUsed();
+});

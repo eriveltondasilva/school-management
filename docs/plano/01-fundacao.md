@@ -50,6 +50,7 @@ Etapa 1 aplicada (papéis admin/teacher, sem team pessoal, registro desligado, t
 - Dados acadêmicos com `restrictOnDelete`; quem sai do team não apaga `recorded_by` nem `written_by`.
 - `Model::shouldBeStrict()` em desenvolvimento. `down()` em toda migration.
 - Conexão `pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado (afeta expiração de convite, fechamento de período e frequência).
+- Testes de arquitetura (Pest arch(), em tests/Unit/ArchitectureTest.php) garantem: models escolares usam BelongsToTeam; Actions e Models não dependem da camada HTTP; enums backed por string; sem env() fora de config/.
 
 ## Auditoria
 
