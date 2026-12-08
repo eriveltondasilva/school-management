@@ -26,12 +26,20 @@ export default defineConfig({
   ]),
   server: {
     watch: {
-      ignored: ['**/.agents/**', '**/.claude/**', '**/.cursor/**', '**/.junie/**', '**/vendor/**'],
+      ignored: [
+        '**/.agents/**',
+        '**/.claude/**',
+        '**/.cursor/**',
+        '**/.junie/**',
+        '**/vendor/**',
+        '**/storage/**',
+      ],
     },
   },
   staged: {
     '*.{js,jsx,ts,tsx}': 'vp check --fix',
-    '*.php': 'composer run lint',
+    '*.{css,md,json,yaml,yml}': 'vp fmt',
+    '*.php': 'php vendor/bin/pint',
   },
   lint: {
     ignorePatterns: [
@@ -39,7 +47,6 @@ export default defineConfig({
       'node_modules/**',
       'public/**',
       'bootstrap/ssr/**',
-      'tailwind.config.js',
       'resources/js/actions/**',
       'resources/js/components/ui/*',
       'resources/js/routes/**',
