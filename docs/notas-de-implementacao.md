@@ -7,8 +7,9 @@ Registro vivo do que muda entre chats: estado, ambiente e descobertas. Decisões
 ## Estado atual
 
 - Laravel 13.44, PHP 8.5, PostgreSQL 18. Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Etapa 1 das migrations concluída; suíte Pest verde.
-- **Pendências herdadas do kit:** código morto de criar, excluir e sair de escola (rotas, controller e telas; hoje bloqueados pela `TeamPolicy`); rótulos em PT-BR (`TeamRole::label()` devolve "Admin"/"Teacher"); fluxo de convite por link (ver `01-fundacao.md`).
-- **Próximo passo:** fluxo do super_admin (rotas próprias fora de `{current_team}`, `EnsureSuperAdmin`, criar escola e convidar o primeiro admin, aceitar convite por link com definição de senha, comando para marcar o primeiro super_admin, limpeza do código morto). Depois, etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).
+- **Fluxo do super_admin concluído (primeira fatia), com testes passando:** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
+- **Pendências herdadas do kit:** código morto de criar, excluir e sair de escola (rotas, controller e telas); rótulos em PT-BR (hoje "Admin"/"Teacher"); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10).
+- **Próximo passo:** limpeza do código morto de criar, excluir e sair de escola. Depois, etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).
 
 ## Ambiente e ferramentas
 
@@ -16,6 +17,7 @@ Registro vivo do que muda entre chats: estado, ambiente e descobertas. Decisões
 - **Terminal:** `sed` não existe; `grep` e `cat` funcionam. Edições em lote: script PHP temporário (`php arquivo.php`, apagar depois) ou à mão. Um comando por linha: `\` não quebra linha.
 - **Testes:** Pest, estilo `test('descrição', function () { ... })`. `php artisan test` imprime um JSON (`tool`, `result`, `tests`, `passed`, `error_details`); falhas 500 trazem a pilha inteira. Para diagnóstico bastam `tests`, `passed` e as mensagens distintas das falhas.
 - **Bancos:** `school_management` (dev) e `school_management_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
+- **Fuso do PostgreSQL:** o servidor local está em `America/Sao_Paulo`, não em UTC. Sem `'timezone' => 'UTC'` na conexão `pgsql` (`config/database.php`), o `timestamptz` grava as datas deslocadas em 3 horas. Foi o que fez falhar o teste de convite expirado há 1 minuto.
 - **Patches:** `git apply` só funciona se o arquivo for idêntico ao de referência, e os testes e alguns arquivos diferem do kit. Preferir arquivos completos ou comandos.
 - **Arquivos do projeto no Claude:** somente leitura para a IA; o que ela altera só vale depois de aplicado no repositório e atualizado no projeto.
 

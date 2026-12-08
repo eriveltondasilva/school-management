@@ -49,6 +49,7 @@ Etapa 1 aplicada (papéis admin/teacher, sem team pessoal, registro desligado, t
 - Enums: `string` + CHECK, com PHP backed enum, no lugar do `enum()` do Laravel.
 - Dados acadêmicos com `restrictOnDelete`; quem sai do team não apaga `recorded_by` nem `written_by`.
 - `Model::shouldBeStrict()` em desenvolvimento. `down()` em toda migration.
+- Conexão `pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado (afeta expiração de convite, fechamento de período e frequência).
 
 ## Auditoria
 
