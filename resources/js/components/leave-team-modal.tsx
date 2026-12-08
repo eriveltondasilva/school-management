@@ -1,64 +1,64 @@
-import { router } from "@inertiajs/react";
-import { useState } from "react";
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 
-import type { Team } from "@/types";
+import type { Team } from '@/types';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import { leave as leaveTeamAction } from "@/routes/teams";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { leave as leaveTeamAction } from '@/routes/teams';
 
 type Props = {
-    team: Team | null;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+  team: Team | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 };
 
 export default function LeaveTeamModal({ team, open, onOpenChange }: Props) {
-    const [processing, setProcessing] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
-    const leaveTeam = () => {
-        if (!team) {
-            return;
-        }
+  const leaveTeam = () => {
+    if (!team) {
+      return;
+    }
 
-        router.visit(leaveTeamAction(team.slug), {
-            onStart: () => setProcessing(true),
-            onFinish: () => setProcessing(false),
-            onSuccess: () => onOpenChange(false),
-        });
-    };
+    router.visit(leaveTeamAction(team.slug), {
+      onStart: () => setProcessing(true),
+      onFinish: () => setProcessing(false),
+      onSuccess: () => onOpenChange(false),
+    });
+  };
 
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Leave team</DialogTitle>
-                    <DialogDescription>
-                        Are you sure you want to leave <strong>{team?.name}</strong>?
-                    </DialogDescription>
-                </DialogHeader>
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Leave team</DialogTitle>
+          <DialogDescription>
+            Are you sure you want to leave <strong>{team?.name}</strong>?
+          </DialogDescription>
+        </DialogHeader>
 
-                <DialogFooter className="gap-2">
-                    <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+        <DialogFooter className="gap-2">
+          <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
 
-                    <Button
-                        variant="destructive"
-                        data-test="leave-team-confirm"
-                        disabled={processing}
-                        onClick={leaveTeam}
-                    >
-                        Leave team
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
+          <Button
+            variant="destructive"
+            data-test="leave-team-confirm"
+            disabled={processing}
+            onClick={leaveTeam}
+          >
+            Leave team
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
