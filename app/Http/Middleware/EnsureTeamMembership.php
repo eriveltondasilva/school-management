@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\CurrentTeam;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -26,6 +27,9 @@ final class EnsureTeamMembership
         abort_if(! $user || ! $team || ! $user->belongsToTeam($team), 403);
 
         $this->ensureTeamMemberHasRequiredRole($user, $team, $minimumRole);
+
+        // Covers both the current_team and team route parameters.
+        app(CurrentTeam::class)->set($team);
 
         if ($request->route('current_team')) {
             $this->useTeamForThisRequest($user, $team);
