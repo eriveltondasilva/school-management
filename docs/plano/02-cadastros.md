@@ -23,7 +23,7 @@
     - Nulo em `classroom_id` = escola toda; a exceção por turma (excursão, obra) é uma linha com `classroom_id`.
     - Unique parcial `(team_id, academic_year_id, date)` quando `classroom_id` é nulo; `(classroom_id, date)` quando não é.
     - `follows_weekday` (sábado letivo, reposição de feriado) indica qual dia da semana a grade segue; obrigatório quando o dia da data não tem grade (turmas por aula).
-- **`SyncSchoolDays`** (Action idempotente, em transação). Roda ao criar, editar ou apagar evento com `effect` diferente de `none` e ao mudar datas de período, com merge (mantém as marcações do admin):
+- **`SyncSchoolDays`** (Action idempotente, em transação). Roda ao criar, editar ou apagar evento com `effect` diferente de `none` e ao mudar datas de período. `school_days` é gerado só a partir dos períodos e dos eventos; o merge atualiza as linhas existentes sem recriá-las:
     1. cada dia útil dentro dos períodos vira linha letiva;
     2. `non_instructional` marca os dias do intervalo como `is_instructional = false`, com `description` = `title`;
     3. `instructional` cria a linha (ex.: sábado) com `follows_weekday`;
