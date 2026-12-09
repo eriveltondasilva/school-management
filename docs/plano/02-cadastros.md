@@ -36,7 +36,7 @@
 
 ## Séries e matriz curricular
 
-- `grade_levels` global (seed 4º ao 9º): name, position, stage (`early` = 4º e 5º | `final` = 6º ao 9º). `stage` define o padrão de `attendance_mode`.
+- `grade_levels` global (seed 4º ao 9º): name, position, stage (`early` = 4º e 5º | `final` = 6º ao 9º). `stage` define o padrão de `attendance_mode`. A `position` segue o número do ano (4 a 9). O seed está na própria migration.
 - `subjects` (team, name, `is_active`, `counts_for_approval` padrão true, `curriculum_part`: base_nacional | diversificada). Unique `(team_id, name)`. `counts_for_approval = false` recebe nota e sai no boletim, mas não bloqueia aprovação.
 - `grade_level_subjects` (team, grade_level, subject, `annual_hours` em hora-relógio) é o modelo da série.
 - Ao criar a turma, o modelo é copiado para `classroom_subjects` (inclui `counts_for_approval` e `annual_hours`). Mudar o modelo da série não afeta turmas existentes (a UI avisa).

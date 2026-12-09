@@ -8,7 +8,7 @@
 
 ## Pendências da adaptação do kit
 
-Etapa 1 aplicada (papéis admin/teacher, sem team pessoal, registro desligado, team da rota, slug congelado, último admin protegido). Falta:
+Aplicada na etapa 1 e na limpeza do código morto de criar, excluir e sair de escola. Falta:
 
 - **Convite para usuário sem conta.** `accept` exige usuário autenticado. Fluxo: o convidado recebe o link por e-mail, que valida o `code` e o e-mail do convite, e define a senha ali (sem senha temporária, sem registro público). Validade padrão do kit: 3 dias.
 - **Super_admin.** Rotas próprias, fora do prefixo `{current_team}` e sem o middleware de pertença. `EnsureTeamMembership` não deve deixar o super_admin passar por membro.
@@ -27,7 +27,7 @@ Etapa 1 aplicada (papéis admin/teacher, sem team pessoal, registro desligado, t
 - **Slug** congelado: gerado só na criação; trocar é ação explícita do admin.
 - **Exclusão:** `Team` tem soft delete e `team_members` usa `cascadeOnDelete`. Bloquear a exclusão da escola com dados escolares (`restrictOnDelete`).
 - Dados da escola em colunas de `teams`: name, `slug`, `inep_code` (unique, nullable), cnpj, maintainer_name, endereço (street, number, district, city, state, zip_code), phone, email, authorization_act (texto livre), logo_path.
-- `school_signatories` (team, position, name, registration_number, is_active). Sem coluna `role` (conflitaria com o papel do team). Os PDFs usam os ativos na emissão; o snapshot fica em `issued_documents`.
+- `school_signatories` (team, position, name, registration_number opcional, is_active). Sem coluna `role` (conflitaria com o papel do team). Os PDFs usam os ativos na emissão; o snapshot fica em `issued_documents`.
 
 ## Papéis e permissões
 
@@ -49,7 +49,7 @@ Etapa 1 aplicada (papéis admin/teacher, sem team pessoal, registro desligado, t
 - Enums: `string` + CHECK, com PHP backed enum, no lugar do `enum()` do Laravel.
 - Dados acadêmicos com `restrictOnDelete`; quem sai do team não apaga `recorded_by` nem `written_by`.
 - `Model::shouldBeStrict()` em desenvolvimento. `down()` em toda migration.
-- Conexão `pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado (afeta expiração de convite, fechamento de período e frequência).
+- `Conexão \pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado.`
 - Testes de arquitetura (Pest arch(), em tests/Unit/ArchitectureTest.php) garantem: models escolares usam BelongsToTeam; Actions e Models não dependem da camada HTTP; enums backed por string; sem env() fora de config/.
 
 ## Auditoria

@@ -21,3 +21,4 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Laravel 13 + PostgreSQL 18, Inertia
 - Dados acadêmicos com `restrictOnDelete`. Matrícula nunca é apagada.
 - Cálculo de notas com `brick/math`, nunca `float`.
 - Testes em Pest, só em PostgreSQL.
+- `Conexão \pgsql` com `timezone` UTC (`config/database.php`), igual ao app.`

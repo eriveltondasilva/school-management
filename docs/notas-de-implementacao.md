@@ -1,28 +1,35 @@
 # Notas de implementação
 
-Registro vivo do que muda entre chats: estado, ambiente e descobertas. Decisões de negócio e arquitetura ficam em `docs/plano/`; regras de manutenção em `docs/plano/README.md`.
+Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas. As decisões de negócio e de arquitetura ficam em `docs/plano/`. Regras de manutenção: `docs/plano/README.md`.
 
-**Entra aqui** só o que mudaria o próximo passo ou custaria uma rodada para redescobrir, com um fato e o impacto. **Não entra** o que já está no código, histórico do que foi feito nem especulação. Nota que vira regra sobe para o plano; nota obsoleta é apagada.
+**Entra aqui** só o que mudaria o próximo passo ou custaria uma rodada para redescobrir, com um fato e o impacto. **Não entra** o que já está no código, histórico do que foi feito nem especulação. Nota que vira regra sobe para o plano e sai daqui; nota obsoleta é apagada.
 
 ## Estado atual
 
-- Laravel 13.44, PHP 8.5, PostgreSQL 18. Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Etapa 1 das migrations concluída; suíte Pest verde.
-- **Fluxo do super_admin concluído (primeira fatia), com testes passando:** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
-- **Pendências herdadas do kit:** rótulos em PT-BR (hoje "Admin"/"Teacher"); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10).
-- **Próximo passo:** etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).
+- Laravel 13.44, PHP 8.5, PostgreSQL 18. Banco `pgsql` (também nos testes, em banco separado). Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Suíte Pest verde (120 testes), `composer types:check` (PHPStan nível 7) e `composer lint` (Pint) sem erros.
+- **Etapa 1 das migrations concluída** e kit adaptado: papéis `admin`/`teacher`, sem team pessoal, registro público desligado, team atual resolvido pela rota (nunca gravado pelo middleware), slug congelado, último admin protegido, código morto de criar, excluir e sair de escola removido.
+- **Fluxo do super_admin concluído (primeira fatia):** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
+- **Etapa 2 das migrations concluída:** `grade_levels` (seed do 4º ao 9º ano na própria migration) e `school_signatories`. Infraestrutura de isolamento: trait `BelongsToTeam`, `TeamScope` e singleton `CurrentTeam` (definido pelo `EnsureTeamMembership`). Testes de isolamento e de arquitetura criados.
+- **Pendências:** rótulos em PT-BR (hoje "Admin"/"Teacher" e a UI do kit em inglês); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10); excluir ou arquivar escola (em aberto no plano).
+- **Próximo passo:** etapa 3 das migrations (`academic_years`, `academic_periods`, `calendar_events`, `school_days`), com a Action `SyncSchoolDays` e o teste de reconstrução de `school_days`.
 
 ## Ambiente e ferramentas
 
-- **Máquina:** Windows com Windows Terminal + Cmder, Laravel servido pelo Herd (Composer 2.11). Projeto em `D:\Code\laravel\school-management`.
-- **Terminal:** `sed` não existe; `grep` e `cat` funcionam. Edições em lote: script PHP temporário (`php arquivo.php`, apagar depois) ou à mão. Um comando por linha: `\` não quebra linha.
-- **Testes:** Pest, estilo `test('descrição', function () { ... })`. `php artisan test` imprime um JSON (`tool`, `result`, `tests`, `passed`, `error_details`); falhas 500 trazem a pilha inteira. Para diagnóstico bastam `tests`, `passed` e as mensagens distintas das falhas.
-- **Bancos:** `school_management` (dev) e `school_management_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
+- **Máquina:** Windows com Windows Terminal + Cmder, Laravel servido pelo Herd (Composer 2.11). Projeto em `D:\Code\laravel\school-management`. Gerenciador de pacotes do front: `bun` (`bun run build`).
+- **Terminal:** `sed` não existe (dá "O sistema não pode encontrar o caminho especificado"); `grep` e `cat` funcionam. Para edições em lote, usar um script PHP temporário (`php arquivo.php`, apagar depois) ou editar à mão. Apagar arquivo: `del caminho\arquivo`. Um comando por linha: `\` não quebra linha.
+- **Testes:** Pest, estilo `test('descrição', function () { ... })`. A saída do `php artisan test` pode vir em JSON (pacote `laravel/pao`) ou no formato padrão do Pest. Para diagnóstico bastam o resumo, os nomes dos testes que falharam e as mensagens distintas.
+- **Qualidade:** `composer test` roda `lint:check` (Pint), `types:check` (PHPStan nível 7) e `artisan test`. O `pint.json` exige `strict_types`, `final class` e ordem de membros. O hook de pre-commit roda `vp staged` (Pint nos PHP).
+- **Bancos:** `escola` (dev) e `escola_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
 - **Fuso do PostgreSQL:** o servidor local está em `America/Sao_Paulo`, não em UTC. Sem `'timezone' => 'UTC'` na conexão `pgsql` (`config/database.php`), o `timestamptz` grava as datas deslocadas em 3 horas. Foi o que fez falhar o teste de convite expirado há 1 minuto.
-- **Patches:** `git apply` só funciona se o arquivo for idêntico ao de referência, e os testes e alguns arquivos diferem do kit. Preferir arquivos completos ou comandos.
+- **Patches:** `git apply` só funciona se o arquivo do projeto for idêntico ao de referência, e os testes e alguns arquivos diferem do kit (o installer gera Pest e remove o registro). Preferir arquivos completos por arquivo, ou comandos.
 - **Arquivos do projeto no Claude:** somente leitura para a IA; o que ela altera só vale depois de aplicado no repositório e atualizado no projeto.
 
 ## Descobertas do starter kit
 
-- `UserFactory` cria uma escola para cada usuário (`afterCreating`, usuário como admin) e define o team atual; muitos testes dependem disso. Existe `User::factory()->superAdmin()`.
-- `EnsureTeamMembership` resolve o team pela rota só em memória (`setRelation`, `syncOriginalAttribute`, `URL::defaults`), sem gravar `current_team_id`. Há teste garantindo isso.
+- O installer removeu `CreateNewUser` e o `RegistrationTest`. A versão gerada (Laravel 13.44.1) coincide com a branch `teams` nos arquivos de teams.
+- `UserFactory` cria uma escola para cada usuário (`afterCreating`, usuário como admin) e define o team atual; muitos testes dependem disso. O estado `User::factory()->superAdmin()` não cria escola.
+- `EnsureTeamMembership` resolve o team pela rota só em memória (`setRelation`, `syncOriginalAttribute`, `URL::defaults`) e define o `CurrentTeam`, sem gravar `users.current_team_id`. O campo só muda no login e na troca explícita (`teams.switch`).
+- O `SubstituteBindings` roda antes do `EnsureTeamMembership`. Ao criar o primeiro recurso escolar com route binding, definir o `CurrentTeam` antes dele (por exemplo, no binding de `current_team` ou por prioridade de middleware).
+- `Model::shouldBeStrict()` ainda não está ativado no `AppServiceProvider` (o plano prevê). Ativar em etapa própria, porque o código do kit pode violá-lo.
 - A migration das extensões (`2026_12_04_204100_enable_postgres_extensions`) tem data posterior às migrations do kit: correta enquanto nenhuma migration anterior usar as extensões.
+- Rótulos dos papéis vêm de `TeamRole::label()` em inglês ("Admin", "Teacher"). Traduzir na etapa da UI. As páginas novas (`admin/schools`, `auth/accept-invitation`) já estão em PT-BR.

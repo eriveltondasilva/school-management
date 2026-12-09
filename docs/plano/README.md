@@ -39,7 +39,7 @@ Etapa 1 concluída (kit adaptado: `teams` com colunas da escola, `team_members.r
 
 ## Em aberto
 
-- Convite por link: falta desenhar expiração, reenvio e convite para usuário que já tem conta (junto com o fluxo do super_admin).
+- Validade do convite: 3 dias (padrão do kit), com reenvio gerando código novo. Confirmar com o uso real.
 - Remoção do `owner`: confirmar que nenhuma tela do kit (teams/settings) depende dele antes de apagar o case.
 - Esquema padrão no ano letivo (pré-preencher turmas): futuro.
 - "Entrar como" para o super_admin: futuro.
