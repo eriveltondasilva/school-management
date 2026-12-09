@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Http\Request;
 
 // Models without team_id: kit models and global tables (see docs/plano/01-fundacao.md).
 $modelsOutsideTeamScope = [
     'App\Models\Concerns',
+    'App\Models\Scopes',
+    // Models that are not scoped by team (global reference data).
     'App\Models\User',
     'App\Models\Team',
     'App\Models\Membership',
@@ -16,7 +19,7 @@ $modelsOutsideTeamScope = [
 
 arch('todo model escolar usa BelongsToTeam', function () use ($modelsOutsideTeamScope) {
     expect('App\Models')
-        ->toUseTrait('App\Models\Concerns\BelongsToTeam')
+        ->toUseTrait(BelongsToTeam::class)
         ->ignoring($modelsOutsideTeamScope);
 });
 
