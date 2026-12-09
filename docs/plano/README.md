@@ -46,3 +46,4 @@ Etapa 1 concluída (kit adaptado: `teams` com colunas da escola, `team_members.r
 - Soma de pontos por período (prova 6 + trabalho 4): validar com escola real; ponto de extensão: `assessments.max_score`.
 - Horário diferente em algum dia da semana (ex.: sexta mais curta): confirmar com a escola piloto; exigiria weekday opcional em `lesson_slots`.
 - Copiar a grade do ano anterior e trocar aulas entre professores: futuro.
+- Excluir ou arquivar escola (super_admin): não implementado. Definir quando for necessário, já que a escola com dados escolares não pode ser apagada (\restrictOnDelete).

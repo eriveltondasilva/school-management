@@ -8,8 +8,8 @@ Registro vivo do que muda entre chats: estado, ambiente e descobertas. Decisões
 
 - Laravel 13.44, PHP 8.5, PostgreSQL 18. Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Etapa 1 das migrations concluída; suíte Pest verde.
 - **Fluxo do super_admin concluído (primeira fatia), com testes passando:** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
-- **Pendências herdadas do kit:** código morto de criar, excluir e sair de escola (rotas, controller e telas); rótulos em PT-BR (hoje "Admin"/"Teacher"); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10).
-- **Próximo passo:** limpeza do código morto de criar, excluir e sair de escola. Depois, etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).
+- **Pendências herdadas do kit:** rótulos em PT-BR (hoje "Admin"/"Teacher"); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10).
+- **Próximo passo:** etapa 2 das migrations (`grade_levels` + seed e `school_signatories`).
 
 ## Ambiente e ferramentas
 
