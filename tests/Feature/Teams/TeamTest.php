@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the teams index page can be rendered', function () {
@@ -15,27 +17,9 @@ test('the teams index page can be rendered', function () {
         ->assertOk();
 });
 
-test('teams can be created by super admins', function () {
-    $superAdmin = User::factory()->superAdmin()->create();
-
-    $this->actingAs($superAdmin)
-        ->post(route('teams.store'), ['name' => 'Test Team'])
-        ->assertRedirect();
-
-    $this->assertDatabaseHas('teams', ['name' => 'Test Team']);
-});
-
-test('teams cannot be created by regular users', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->post(route('teams.store'), ['name' => 'Test Team'])
-        ->assertForbidden();
-
-    $this->assertDatabaseMissing('teams', ['name' => 'Test Team']);
-});
-
 test('team slug uses next available suffix', function () {
+    Notification::fake();
+
     $superAdmin = User::factory()->superAdmin()->create();
 
     Team::factory()->create(['name' => 'Acme', 'slug' => 'acme']);
@@ -43,11 +27,19 @@ test('team slug uses next available suffix', function () {
     Team::factory()->create(['name' => 'Acme Ten', 'slug' => 'acme-10']);
 
     $this->actingAs($superAdmin)
-        ->post(route('teams.store'), ['name' => 'Acme']);
+        ->post(route('admin.schools.store'), [
+            'name' => 'Acme',
+            'admin_email' => 'diretor@example.com',
+        ]);
 
     $this->assertDatabaseHas('teams', ['name' => 'Acme', 'slug' => 'acme-11']);
 });
 
+test('the kit routes to create, delete and leave a school no longer exist', function () {
+    expect(Route::has('teams.store'))->toBeFalse();
+    expect(Route::has('teams.destroy'))->toBeFalse();
+    expect(Route::has('teams.leave'))->toBeFalse();
+});
 test('the team edit page can be rendered', function () {
     $user = User::factory()->create();
     $team = Team::factory()->create();
@@ -104,39 +96,6 @@ test('teams cannot be updated by teachers', function () {
     $this->actingAs($teacher)
         ->patch(route('teams.update', $team), ['name' => 'Updated Name'])
         ->assertForbidden();
-});
-
-test('teams cannot be deleted by school admins', function () {
-    $admin = User::factory()->create();
-    $team = Team::factory()->create();
-
-    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
-
-    $this->actingAs($admin)
-        ->delete(route('teams.destroy', $team), ['name' => $team->name])
-        ->assertForbidden();
-
-    $this->assertDatabaseHas('teams', ['id' => $team->id, 'deleted_at' => null]);
-});
-
-test('members cannot leave teams', function () {
-    $admin = User::factory()->create();
-    $teacher = User::factory()->create();
-    $team = Team::factory()->create();
-
-    $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
-    $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
-
-    $this->actingAs($teacher)
-        ->delete(route('teams.leave', $team))
-        ->assertForbidden();
-
-    $this->actingAs($admin)
-        ->delete(route('teams.leave', $team))
-        ->assertForbidden();
-
-    expect($teacher->fresh()->belongsToTeam($team))->toBeTrue();
-    expect($admin->fresh()->belongsToTeam($team))->toBeTrue();
 });
 
 test('users can switch teams', function () {
