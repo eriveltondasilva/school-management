@@ -32,7 +32,7 @@ Etapa 1 concluída (kit adaptado: `teams` com colunas da escola, `team_members.r
 2. `grade_levels` + seed, `school_signatories`.
 3. `academic_years`, `academic_periods`, `calendar_events`, `school_days` (`calendar_events` antes, por causa da FK de `school_days.calendar_event_id`).
 4. `subjects`, `grading_schemes`, `grading_scheme_concepts`.
-5. `grade_level_subjects`, `classrooms`, `classroom_subjects`, `teaching_assignments`.
+5. `grade_level_subjects`, `classrooms`, `classroom_subjects`, `teaching_assignments`. Inclui as FKs de `classroom_id` em `calendar_events` e `school_days`.
 6. `students`, `guardians`, `enrollments`.
 7. `lesson_slots`, `classroom_timetables`, `timetable_entries`, `lesson_exceptions`.
 8. `attendances`, `assessments`, `assessment_results`.

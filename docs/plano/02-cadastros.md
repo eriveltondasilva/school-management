@@ -13,6 +13,7 @@
 - `academic_years` (team, year, start_date, end_date), unique `(team_id, year)`.
 - `academic_periods` (nome, início, fim, position, weight padrão 1). Sem tipo fixo (configurável por escola). Unique `(academic_year_id, position)` e exclusion constraint com `daterange` (`btree_gist`) contra sobreposição.
 - O `weight` congela com avaliação ou fechamento. As datas só mudam se nenhuma chamada ou avaliação ficar fora do novo intervalo e o período não tiver fechamento.
+- CHECK `end_date >= start_date` em `academic_years` e `academic_periods`; `weight` é `decimal(5,2)` com CHECK `> 0`.
 - `calendar_events` (team, academic_year, `classroom_id` nullable, title, `type`, start_date, end_date, `effect`, follows_weekday nullable, created_by): única tela de edição do calendário (admin edita; professor só lê).
     - `type`: `holiday` | `recess` | `makeup_day` | `event` | `meeting`.
     - `effect`: `none` (só exibição, nunca toca o denominador), `non_instructional` (derruba o dia letivo) ou `instructional` (sábado letivo, reposição).
@@ -33,7 +34,6 @@
 - **Calendário do professor** = `calendar_events` + `school_days`, filtrando eventos e exceções de turma pelas turmas dele. O vazio entre períodos sem evento aparece como recesso/férias só como fallback visual.
 - **Teste obrigatório:** reconstruir `school_days` a partir dos eventos e comparar com o estado atual.
 - Mínimos de 200 dias letivos e 800 horas: aviso na UI, não bloqueio.
-- CHECK end_date >= start_date em academic_years e academic_periods; weight é decimal(5,2) com CHECK > 0.
 
 ## Séries e matriz curricular
 

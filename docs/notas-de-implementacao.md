@@ -6,12 +6,13 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 
 ## Estado atual
 
-- Laravel 13.44, PHP 8.5, PostgreSQL 18. Banco `pgsql` (também nos testes, em banco separado). Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Suíte Pest verde (120 testes), `composer types:check` (PHPStan nível 7) e `composer lint` (Pint) sem erros.
+- Laravel 13.44, PHP 8.5, PostgreSQL 18. Banco `pgsql` (também nos testes, em banco separado). Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Suíte Pest verde (122 testes), `composer types:check` (PHPStan nível 7) e `composer lint` (Pint) sem erros.
 - **Etapa 1 das migrations concluída** e kit adaptado: papéis `admin`/`teacher`, sem team pessoal, registro público desligado, team atual resolvido pela rota (nunca gravado pelo middleware), slug congelado, último admin protegido, código morto de criar, excluir e sair de escola removido.
 - **Fluxo do super_admin concluído (primeira fatia):** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
 - **Etapa 2 das migrations concluída:** `grade_levels` (seed do 4º ao 9º ano na própria migration) e `school_signatories`. Infraestrutura de isolamento: trait `BelongsToTeam`, `TeamScope` e singleton `CurrentTeam` (definido pelo `EnsureTeamMembership`). Testes de isolamento e de arquitetura criados.
-- **Pendências:** rótulos em PT-BR (hoje "Admin"/"Teacher" e a UI do kit em inglês); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10); excluir ou arquivar escola (em aberto no plano).
-- **Próximo passo:** Concluir a etapa 3: migrations e enums prontos; faltam models, factories, SyncSchoolDays e o teste de reconstrução de school_days.
+- **Etapa 3 das migrations concluída:** calendário (migrations, models, factories, `SyncSchoolDays` e teste de reconstrução de `school_days`).
+- **Pendências:** rótulos em PT-BR (hoje "Admin"/"Teacher" e a UI do kit em inglês); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10); excluir ou arquivar escola (em aberto no plano); Actions de criar, editar e apagar evento do calendário, com as validações do plano; na etapa 5, FKs de `classroom_id` e `Classroom::factory()` no `SyncSchoolDaysTest` (hoje usa id fictício); na etapa 8, recusa da `SyncSchoolDays` para dia com chamada.
+- **Próximo passo:** etapa 4 das migrations (`subjects`, `grading_schemes`, `grading_scheme_concepts`).
 
 ## Ambiente e ferramentas
 
