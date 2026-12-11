@@ -33,6 +33,7 @@
 - **Calendário do professor** = `calendar_events` + `school_days`, filtrando eventos e exceções de turma pelas turmas dele. O vazio entre períodos sem evento aparece como recesso/férias só como fallback visual.
 - **Teste obrigatório:** reconstruir `school_days` a partir dos eventos e comparar com o estado atual.
 - Mínimos de 200 dias letivos e 800 horas: aviso na UI, não bloqueio.
+- CHECK end_date >= start_date em academic_years e academic_periods; weight é decimal(5,2) com CHECK > 0.
 
 ## Séries e matriz curricular
 

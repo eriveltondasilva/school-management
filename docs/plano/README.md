@@ -18,6 +18,8 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. **Tudo
 3. Se algo exigir mudar o plano, as notas ou `.ai/guidelines/project.md`, avisar no fim da resposta, em bloco "Atualizar plano" / "Atualizar notas" / "Atualizar guidelines", com arquivo, seção e **Trocar** / **Acrescentar** / **Remover**. Nunca devolver o arquivo inteiro (a seção inteira só se a mudança passar de metade dela). Nada muda em silêncio.
 4. Onde cada coisa vive: decisão de negócio ou arquitetura no plano; fato de ambiente, ferramenta ou comportamento do kit nas notas. Nota que vira regra sobe para o plano. O `project.md` só resume o plano, nunca traz decisão nova.
 5. Os arquivos do projeto no Claude são somente leitura para a IA e só valem depois de o usuário aplicá-los no repositório. Em divergência, vale o que o usuário disser no chat, e a IA aponta a diferença.
+6. Ao criar ou alterar arquivos, terminar a resposta com a lista "Onde colocar": o caminho de cada arquivo a partir da raiz, indicando se é novo ou substitui um existente.
+7. Uma etapa só termina quando o usuário confirma o `composer test` verde. Nesse momento, avisar para abrir um chat novo e entregar: os blocos "Atualizar" pendentes, os arquivos a atualizar ou anexar no projeto e o texto de abertura do próximo chat, pronto para colar, com o próximo passo e as pendências que o afetam.
 
 ## Convenção de nomes
 

@@ -11,7 +11,7 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Fluxo do super_admin concluído (primeira fatia):** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
 - **Etapa 2 das migrations concluída:** `grade_levels` (seed do 4º ao 9º ano na própria migration) e `school_signatories`. Infraestrutura de isolamento: trait `BelongsToTeam`, `TeamScope` e singleton `CurrentTeam` (definido pelo `EnsureTeamMembership`). Testes de isolamento e de arquitetura criados.
 - **Pendências:** rótulos em PT-BR (hoje "Admin"/"Teacher" e a UI do kit em inglês); auditoria das ações do super_admin, à espera de `audit_logs` (etapa 10); excluir ou arquivar escola (em aberto no plano).
-- **Próximo passo:** etapa 3 das migrations (`academic_years`, `academic_periods`, `calendar_events`, `school_days`), com a Action `SyncSchoolDays` e o teste de reconstrução de `school_days`.
+- **Próximo passo:** Concluir a etapa 3: migrations e enums prontos; faltam models, factories, SyncSchoolDays e o teste de reconstrução de school_days.
 
 ## Ambiente e ferramentas
 
