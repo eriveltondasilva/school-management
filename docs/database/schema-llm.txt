@@ -1,0 +1,134 @@
+# 11 tables
+
+academic_periods
+  id bigint pk
+  team_id bigint -> teams.id
+  academic_year_id bigint -> academic_years.id
+  name character varying(60)
+  start_date date
+  end_date date
+  position smallint
+  weight numeric(5,2)
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+academic_years
+  id bigint pk
+  team_id bigint -> teams.id
+  year smallint
+  start_date date
+  end_date date
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+calendar_events
+  id bigint pk
+  team_id bigint -> teams.id
+  academic_year_id bigint -> academic_years.id
+  classroom_id bigint null
+  title character varying(150)
+  type character varying(20)
+  start_date date
+  end_date date
+  effect character varying(20)
+  follows_weekday smallint null
+  created_by bigint -> users.id
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+grade_levels
+  id bigint pk
+  name character varying(255) unique
+  position smallint unique
+  stage character varying(255)
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+passkeys
+  id bigint pk
+  user_id bigint -> users.id
+  name character varying(255)
+  credential_id character varying(255) unique
+  credential json
+  last_used_at timestamp(0) without time zone null
+  created_at timestamp(0) without time zone null
+  updated_at timestamp(0) without time zone null
+
+school_days
+  id bigint pk
+  team_id bigint -> teams.id
+  academic_year_id bigint -> academic_years.id
+  classroom_id bigint null
+  calendar_event_id bigint null -> calendar_events.id
+  date date
+  is_instructional boolean
+  description character varying(150) null
+  follows_weekday smallint null
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+school_signatories
+  id bigint pk
+  team_id bigint -> teams.id
+  position character varying(255)
+  name character varying(255)
+  registration_number character varying(255) null
+  is_active boolean
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+team_invitations
+  id bigint pk
+  code character varying(64) unique
+  team_id bigint -> teams.id
+  email character varying(255)
+  role character varying(255)
+  invited_by bigint -> users.id
+  expires_at timestamp(0) with time zone null
+  accepted_at timestamp(0) with time zone null
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+team_members
+  id bigint pk
+  team_id bigint -> teams.id
+  user_id bigint -> users.id
+  role character varying(255)
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+teams
+  id bigint pk
+  name character varying(255)
+  slug character varying(255) unique
+  inep_code character varying(8) null unique
+  cnpj character varying(14) null
+  maintainer_name character varying(255) null
+  street character varying(255) null
+  number character varying(20) null
+  district character varying(255) null
+  city character varying(255) null
+  state character(2) null
+  zip_code character varying(8) null
+  phone character varying(20) null
+  email character varying(255) null
+  authorization_act text null
+  logo_path character varying(255) null
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+  deleted_at timestamp(0) with time zone null
+
+users
+  id bigint pk
+  name character varying(255)
+  email character varying(255) unique
+  email_verified_at timestamp(0) without time zone null
+  password character varying(255)
+  is_super_admin boolean
+  remember_token character varying(100) null
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+  two_factor_secret text null
+  two_factor_recovery_codes text null
+  two_factor_confirmed_at timestamp(0) without time zone null
+  current_team_id bigint null -> teams.id

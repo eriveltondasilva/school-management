@@ -1,0 +1,207 @@
+# Data dictionary
+
+## academic_periods
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('academic_periods_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| academic_year_id | bigint | no |  | FK |
+| name | character varying(60) | no |  |  |
+| start_date | date | no |  |  |
+| end_date | date | no |  |  |
+| position | smallint | no |  |  |
+| weight | numeric(5,2) | no | '1'::numeric |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: academic_periods_academic_year_id_position_unique (academic_year_id, position) UNIQUE; academic_periods_no_overlap (academic_year_id, daterange(start_date, end_date, '[]'::text)); academic_periods_team_id_academic_year_id_index (team_id, academic_year_id)
+
+Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+
+## academic_years
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('academic_years_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| year | smallint | no |  |  |
+| start_date | date | no |  |  |
+| end_date | date | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: academic_years_team_id_year_unique (team_id, year) UNIQUE
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## calendar_events
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('calendar_events_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| academic_year_id | bigint | no |  | FK |
+| classroom_id | bigint | yes |  |  |
+| title | character varying(150) | no |  |  |
+| type | character varying(20) | no |  |  |
+| start_date | date | no |  |  |
+| end_date | date | no |  |  |
+| effect | character varying(20) | no |  |  |
+| follows_weekday | smallint | yes |  |  |
+| created_by | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: calendar_events_academic_year_id_index (academic_year_id); calendar_events_classroom_id_index (classroom_id); calendar_events_created_by_index (created_by); calendar_events_team_id_academic_year_id_start_date_index (team_id, academic_year_id, start_date)
+
+Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+
+## grade_levels
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('grade_levels_id_seq'::regclass) | PK |
+| name | character varying(255) | no |  |  |
+| position | smallint | no |  |  |
+| stage | character varying(255) | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: grade_levels_name_unique (name) UNIQUE; grade_levels_position_unique (position) UNIQUE
+
+## passkeys
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('passkeys_id_seq'::regclass) | PK |
+| user_id | bigint | no |  | FK |
+| name | character varying(255) | no |  |  |
+| credential_id | character varying(255) | no |  |  |
+| credential | json | no |  |  |
+| last_used_at | timestamp(0) without time zone | yes |  |  |
+| created_at | timestamp(0) without time zone | yes |  |  |
+| updated_at | timestamp(0) without time zone | yes |  |  |
+
+Indexes: passkeys_credential_id_unique (credential_id) UNIQUE; passkeys_user_id_index (user_id)
+
+Foreign keys: user_id -> users.id (on delete: cascade, on update: no action)
+
+## school_days
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('school_days_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| academic_year_id | bigint | no |  | FK |
+| classroom_id | bigint | yes |  |  |
+| calendar_event_id | bigint | yes |  | FK |
+| date | date | no |  |  |
+| is_instructional | boolean | no |  |  |
+| description | character varying(150) | yes |  |  |
+| follows_weekday | smallint | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: school_days_academic_year_id_index (academic_year_id); school_days_calendar_event_id_index (calendar_event_id); school_days_classroom_date_unique (classroom_id, date) UNIQUE; school_days_school_date_unique (team_id, academic_year_id, date) UNIQUE
+
+Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); calendar_event_id -> calendar_events.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+
+## school_signatories
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('school_signatories_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| position | character varying(255) | no |  |  |
+| name | character varying(255) | no |  |  |
+| registration_number | character varying(255) | yes |  |  |
+| is_active | boolean | no | true |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: school_signatories_team_id_is_active_index (team_id, is_active)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## team_invitations
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('team_invitations_id_seq'::regclass) | PK |
+| code | character varying(64) | no |  |  |
+| team_id | bigint | no |  | FK |
+| email | character varying(255) | no |  |  |
+| role | character varying(255) | no |  |  |
+| invited_by | bigint | no |  | FK |
+| expires_at | timestamp(0) with time zone | yes |  |  |
+| accepted_at | timestamp(0) with time zone | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: team_invitations_code_unique (code) UNIQUE; team_invitations_email_index (email); team_invitations_invited_by_index (invited_by); team_invitations_team_id_index (team_id)
+
+Foreign keys: invited_by -> users.id (on delete: cascade, on update: no action); team_id -> teams.id (on delete: cascade, on update: no action)
+
+## team_members
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('team_members_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| user_id | bigint | no |  | FK |
+| role | character varying(255) | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: team_members_team_id_user_id_unique (team_id, user_id) UNIQUE; team_members_user_id_index (user_id)
+
+Foreign keys: team_id -> teams.id (on delete: cascade, on update: no action); user_id -> users.id (on delete: cascade, on update: no action)
+
+## teams
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('teams_id_seq'::regclass) | PK |
+| name | character varying(255) | no |  |  |
+| slug | character varying(255) | no |  |  |
+| inep_code | character varying(8) | yes |  |  |
+| cnpj | character varying(14) | yes |  |  |
+| maintainer_name | character varying(255) | yes |  |  |
+| street | character varying(255) | yes |  |  |
+| number | character varying(20) | yes |  |  |
+| district | character varying(255) | yes |  |  |
+| city | character varying(255) | yes |  |  |
+| state | character(2) | yes |  |  |
+| zip_code | character varying(8) | yes |  |  |
+| phone | character varying(20) | yes |  |  |
+| email | character varying(255) | yes |  |  |
+| authorization_act | text | yes |  |  |
+| logo_path | character varying(255) | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+| deleted_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: teams_inep_code_unique (inep_code) UNIQUE; teams_slug_unique (slug) UNIQUE
+
+## users
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('users_id_seq'::regclass) | PK |
+| name | character varying(255) | no |  |  |
+| email | character varying(255) | no |  |  |
+| email_verified_at | timestamp(0) without time zone | yes |  |  |
+| password | character varying(255) | no |  |  |
+| is_super_admin | boolean | no | false |  |
+| remember_token | character varying(100) | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+| two_factor_secret | text | yes |  |  |
+| two_factor_recovery_codes | text | yes |  |  |
+| two_factor_confirmed_at | timestamp(0) without time zone | yes |  |  |
+| current_team_id | bigint | yes |  | FK |
+
+Indexes: users_email_unique (email) UNIQUE
+
+Foreign keys: current_team_id -> teams.id (on delete: set null, on update: no action)

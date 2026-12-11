@@ -1,0 +1,234 @@
+Table academic_periods {
+  id bigint [pk, default: `nextval('academic_periods_id_seq'::regclass)`]
+  team_id bigint [not null]
+  academic_year_id bigint [not null]
+  name "character varying(60)" [not null]
+  start_date date [not null]
+  end_date date [not null]
+  position smallint [not null]
+  weight "numeric(5,2)" [not null, default: '1']
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (academic_year_id, position) [unique]
+    (academic_year_id, `daterange(start_date, end_date, '[]'::text)`)
+    (team_id, academic_year_id)
+  }
+}
+
+Table academic_years {
+  id bigint [pk, default: `nextval('academic_years_id_seq'::regclass)`]
+  team_id bigint [not null]
+  year smallint [not null]
+  start_date date [not null]
+  end_date date [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, year) [unique]
+  }
+}
+
+Table calendar_events {
+  id bigint [pk, default: `nextval('calendar_events_id_seq'::regclass)`]
+  team_id bigint [not null]
+  academic_year_id bigint [not null]
+  classroom_id bigint
+  title "character varying(150)" [not null]
+  type "character varying(20)" [not null]
+  start_date date [not null]
+  end_date date [not null]
+  effect "character varying(20)" [not null]
+  follows_weekday smallint
+  created_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    academic_year_id
+    classroom_id
+    created_by
+    (team_id, academic_year_id, start_date)
+  }
+}
+
+Table grade_levels {
+  id bigint [pk, default: `nextval('grade_levels_id_seq'::regclass)`]
+  name "character varying(255)" [not null]
+  position smallint [not null]
+  stage "character varying(255)" [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    name [unique]
+    position [unique]
+  }
+}
+
+Table passkeys {
+  id bigint [pk, default: `nextval('passkeys_id_seq'::regclass)`]
+  user_id bigint [not null]
+  name "character varying(255)" [not null]
+  credential_id "character varying(255)" [not null]
+  credential json [not null]
+  last_used_at "timestamp(0) without time zone"
+  created_at "timestamp(0) without time zone"
+  updated_at "timestamp(0) without time zone"
+
+  indexes {
+    credential_id [unique]
+    user_id
+  }
+}
+
+Table school_days {
+  id bigint [pk, default: `nextval('school_days_id_seq'::regclass)`]
+  team_id bigint [not null]
+  academic_year_id bigint [not null]
+  classroom_id bigint
+  calendar_event_id bigint
+  date date [not null]
+  is_instructional boolean [not null]
+  description "character varying(150)"
+  follows_weekday smallint
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    academic_year_id
+    calendar_event_id
+    (classroom_id, date) [unique]
+    (team_id, academic_year_id, date) [unique]
+  }
+}
+
+Table school_signatories {
+  id bigint [pk, default: `nextval('school_signatories_id_seq'::regclass)`]
+  team_id bigint [not null]
+  position "character varying(255)" [not null]
+  name "character varying(255)" [not null]
+  registration_number "character varying(255)"
+  is_active boolean [not null, default: true]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, is_active)
+  }
+}
+
+Table team_invitations {
+  id bigint [pk, default: `nextval('team_invitations_id_seq'::regclass)`]
+  code "character varying(64)" [not null]
+  team_id bigint [not null]
+  email "character varying(255)" [not null]
+  role "character varying(255)" [not null]
+  invited_by bigint [not null]
+  expires_at "timestamp(0) with time zone"
+  accepted_at "timestamp(0) with time zone"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    code [unique]
+    email
+    invited_by
+    team_id
+  }
+}
+
+Table team_members {
+  id bigint [pk, default: `nextval('team_members_id_seq'::regclass)`]
+  team_id bigint [not null]
+  user_id bigint [not null]
+  role "character varying(255)" [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, user_id) [unique]
+    user_id
+  }
+}
+
+Table teams {
+  id bigint [pk, default: `nextval('teams_id_seq'::regclass)`]
+  name "character varying(255)" [not null]
+  slug "character varying(255)" [not null]
+  inep_code "character varying(8)"
+  cnpj "character varying(14)"
+  maintainer_name "character varying(255)"
+  street "character varying(255)"
+  number "character varying(20)"
+  district "character varying(255)"
+  city "character varying(255)"
+  state character(2)
+  zip_code "character varying(8)"
+  phone "character varying(20)"
+  email "character varying(255)"
+  authorization_act text
+  logo_path "character varying(255)"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+  deleted_at "timestamp(0) with time zone"
+
+  indexes {
+    inep_code [unique]
+    slug [unique]
+  }
+}
+
+Table users {
+  id bigint [pk, default: `nextval('users_id_seq'::regclass)`]
+  name "character varying(255)" [not null]
+  email "character varying(255)" [not null]
+  email_verified_at "timestamp(0) without time zone"
+  password "character varying(255)" [not null]
+  is_super_admin boolean [not null, default: false]
+  remember_token "character varying(100)"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+  two_factor_secret text
+  two_factor_recovery_codes text
+  two_factor_confirmed_at "timestamp(0) without time zone"
+  current_team_id bigint
+
+  indexes {
+    email [unique]
+  }
+}
+
+Ref: academic_periods.academic_year_id > academic_years.id
+
+Ref: academic_periods.team_id > teams.id
+
+Ref: academic_years.team_id > teams.id
+
+Ref: calendar_events.academic_year_id > academic_years.id
+
+Ref: calendar_events.created_by > users.id
+
+Ref: calendar_events.team_id > teams.id
+
+Ref: passkeys.user_id > users.id
+
+Ref: school_days.academic_year_id > academic_years.id
+
+Ref: school_days.calendar_event_id > calendar_events.id
+
+Ref: school_days.team_id > teams.id
+
+Ref: school_signatories.team_id > teams.id
+
+Ref: team_invitations.invited_by > users.id
+
+Ref: team_invitations.team_id > teams.id
+
+Ref: team_members.team_id > teams.id
+
+Ref: team_members.user_id > users.id
+
+Ref: users.current_team_id > teams.id
