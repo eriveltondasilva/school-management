@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\Calendar\SyncSchoolDays;
+use App\Models\AcademicPeriod;
+use App\Models\AcademicYear;
+use App\Models\CalendarEvent;
+use App\Models\SchoolDay;
+use App\Models\Team;
+use App\Support\CurrentTeam;
+
+beforeEach(function () {
+    $team = Team::factory()->create();
+    app(CurrentTeam::class)->set($team);
+
+    $this->year = AcademicYear::factory()->create(['team_id' => $team->id]);
+    $owner = ['team_id' => $team->id, 'academic_year_id' => $this->year->id];
+
+    // Two full weeks: 10 weekdays.
+    AcademicPeriod::factory()->create([...$owner, 'start_date' => '2026-02-02', 'end_date' => '2026-02-13']);
+
+    $this->holiday = CalendarEvent::factory()->holiday()->on('2026-02-04')->create($owner);
+    CalendarEvent::factory()->makeupDay(3)->on('2026-02-07')->create($owner);
+    // No FK to classrooms until step 5.
+    CalendarEvent::factory()->holiday()->on('2026-02-05')->create([...$owner, 'classroom_id' => 1]);
+
+    app(SyncSchoolDays::class)->handle($this->year);
+});
+
+function schoolDaysSnapshot(): array
+{
+    return SchoolDay::query()
+        ->orderBy('date')
+        ->orderBy('classroom_id')
+        ->get()
+        ->map(fn (SchoolDay $day): array => [
+            $day->date->toDateString(),
+            $day->classroom_id,
+            $day->calendar_event_id,
+            $day->is_instructional,
+            $day->description,
+            $day->follows_weekday,
+        ])
+        ->all();
+}
+
+test('gera os dias letivos a partir dos períodos e eventos', function () {
+    $school = SchoolDay::query()->whereNull('classroom_id');
+    $saturday = SchoolDay::query()->whereDate('date', '2026-02-07')->sole();
+
+    expect((clone $school)->count())->toBe(11)
+        ->and((clone $school)->where('is_instructional', true)->count())->toBe(10)
+        ->and($saturday->follows_weekday)->toBe(3)
+        ->and(SchoolDay::query()->where('classroom_id', 1)->sole()->is_instructional)->toBeFalse();
+});
+
+test('o estado atual é igual ao reconstruído a partir dos eventos', function () {
+    $holidayRow = SchoolDay::query()->where('calendar_event_id', $this->holiday->id)->sole();
+
+    app(SyncSchoolDays::class)->handle($this->year, removing: $this->holiday);
+    $this->holiday->delete();
+
+    expect($holidayRow->fresh()->is_instructional)->toBeTrue();
+
+    $current = schoolDaysSnapshot();
+
+    SchoolDay::query()->delete();
+    app(SyncSchoolDays::class)->handle($this->year);
+
+    expect(schoolDaysSnapshot())->toBe($current);
+});
