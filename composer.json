@@ -19,6 +19,7 @@
     "laravel/wayfinder": "^0.1.14"
   },
   "require-dev": {
+    "albertoarena/laravel-truss": "^1.16",
     "fakerphp/faker": "^1.24",
     "larastan/larastan": "^3.9",
     "laravel/boost": "^2.2",
@@ -95,6 +96,13 @@
       "@sec:check"
     ],
     "4XXXX": "",
+    "schema:export": [
+        "@php artisan truss:export --format=llm --output=docs/database/schema-llm.txt --ansi",
+        "@php artisan truss:export --format=dbml --output=docs/database/schema.dbml --ansi",
+        "@php artisan truss:export --format=markdown --output=docs/database/schema.md --ansi",
+        "@php artisan truss:export --format=html --output=docs/database/schema.html --ansi"
+    ],
+    "5XXXX": "",
     "post-autoload-dump": [
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
