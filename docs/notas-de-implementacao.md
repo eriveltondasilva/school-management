@@ -24,6 +24,7 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Fuso do PostgreSQL:** o servidor local está em `America/Sao_Paulo`, não em UTC. Sem `'timezone' => 'UTC'` na conexão `pgsql` (`config/database.php`), o `timestamptz` grava as datas deslocadas em 3 horas. Foi o que fez falhar o teste de convite expirado há 1 minuto.
 - **Patches:** `git apply` só funciona se o arquivo do projeto for idêntico ao de referência, e os testes e alguns arquivos diferem do kit (o installer gera Pest e remove o registro). Preferir arquivos completos por arquivo, ou comandos.
 - **Arquivos do projeto no Claude:** somente leitura para a IA; o que ela altera só vale depois de aplicado no repositório e atualizado no projeto.
+- **Schema para o chat:** composer db:sync roda as migrations no banco de dev e regenera docs/database/schema.md, que é o arquivo anexado ao projeto no Claude. O schema não mostra CHECKs nem o WHERE dos índices parciais (valem os arquivos do plano). composer stage:done fecha a etapa (migrate, schema, Pint e composer test).
 
 ## Descobertas do starter kit
 
