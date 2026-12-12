@@ -69,17 +69,20 @@
     ],
     "2XXXX": "",
     "test": [
-      "@php artisan config:clear --ansi",
+      "@putenv PAO_FORCE=true",
+      "@php artisan config:clear",
       "@lint:check",
       "@types:check",
       "@php artisan test"
     ],
     "test:quick": [
-      "@php artisan config:clear --ansi",
+      "@putenv PAO_FORCE=true",
+      "@php artisan config:clear",
       "@php artisan test"
     ],
     "test:arch": [
-      "@php artisan config:clear --ansi",
+      "@putenv PAO_FORCE=true",
+      "@php artisan config:clear",
       "@php artisan test tests/Unit/ArchitectureTest.php"
     ],
     "3XXXX": "",
