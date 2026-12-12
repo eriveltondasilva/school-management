@@ -1,4 +1,4 @@
-# 11 tables
+# 14 tables
 
 academic_periods
   id bigint pk
@@ -44,6 +44,36 @@ grade_levels
   created_at timestamp(0) with time zone null
   updated_at timestamp(0) with time zone null
 
+grading_scheme_concepts
+  id bigint pk
+  team_id bigint -> grading_schemes.team_id
+  grading_scheme_id bigint -> grading_schemes.id
+  name character varying(255)
+  position smallint
+  is_passing_threshold boolean
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+grading_schemes
+  id bigint pk
+  team_id bigint -> teams.id
+  name character varying(255)
+  type character varying(255)
+  scale_min numeric(5,2) null
+  scale_max numeric(5,2) null
+  passing_score numeric(5,2) null
+  averaging_method character varying(255)
+  annual_method character varying(255)
+  decimal_places smallint
+  minimum_attendance_percentage smallint
+  justified_absences_count_as_absence boolean
+  period_recovery_enabled boolean
+  final_recovery_enabled boolean
+  period_recovery_method character varying(255) null
+  final_recovery_method character varying(255) null
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
 passkeys
   id bigint pk
   user_id bigint -> users.id
@@ -74,6 +104,16 @@ school_signatories
   name character varying(255)
   registration_number character varying(255) null
   is_active boolean
+  created_at timestamp(0) with time zone null
+  updated_at timestamp(0) with time zone null
+
+subjects
+  id bigint pk
+  team_id bigint -> teams.id
+  name character varying(255)
+  is_active boolean
+  counts_for_approval boolean
+  curriculum_part character varying(255)
   created_at timestamp(0) with time zone null
   updated_at timestamp(0) with time zone null
 

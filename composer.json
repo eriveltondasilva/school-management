@@ -99,8 +99,7 @@
     "schema:export": [
         "@php artisan truss:export --format=llm --output=docs/database/schema-llm.txt --ansi",
         "@php artisan truss:export --format=dbml --output=docs/database/schema.dbml --ansi",
-        "@php artisan truss:export --format=markdown --output=docs/database/schema.md --ansi",
-        "@php artisan truss:export --format=html --output=docs/database/schema.html --ansi"
+        "@php artisan truss:export --format=markdown --output=docs/database/schema.md --ansi"
     ],
     "5XXXX": "",
     "post-autoload-dump": [

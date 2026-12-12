@@ -68,6 +68,49 @@ Table grade_levels {
   }
 }
 
+Table grading_scheme_concepts {
+  id bigint [pk, default: `nextval('grading_scheme_concepts_id_seq'::regclass)`]
+  team_id bigint [not null]
+  grading_scheme_id bigint [not null]
+  name "character varying(255)" [not null]
+  position smallint [not null]
+  is_passing_threshold boolean [not null, default: false]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, grading_scheme_id, name) [unique]
+    (team_id, grading_scheme_id, position) [unique]
+    (team_id, grading_scheme_id) [unique]
+  }
+}
+
+Table grading_schemes {
+  id bigint [pk, default: `nextval('grading_schemes_id_seq'::regclass)`]
+  team_id bigint [not null]
+  name "character varying(255)" [not null]
+  type "character varying(255)" [not null]
+  scale_min "numeric(5,2)"
+  scale_max "numeric(5,2)"
+  passing_score "numeric(5,2)"
+  averaging_method "character varying(255)" [not null, default: 'arithmetic']
+  annual_method "character varying(255)" [not null, default: 'simple_average']
+  decimal_places smallint [not null, default: '1']
+  minimum_attendance_percentage smallint [not null, default: '75']
+  justified_absences_count_as_absence boolean [not null, default: true]
+  period_recovery_enabled boolean [not null, default: false]
+  final_recovery_enabled boolean [not null, default: false]
+  period_recovery_method "character varying(255)"
+  final_recovery_method "character varying(255)"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, id) [unique]
+    (team_id, name) [unique]
+  }
+}
+
 Table passkeys {
   id bigint [pk, default: `nextval('passkeys_id_seq'::regclass)`]
   user_id bigint [not null]
@@ -117,6 +160,21 @@ Table school_signatories {
 
   indexes {
     (team_id, is_active)
+  }
+}
+
+Table subjects {
+  id bigint [pk, default: `nextval('subjects_id_seq'::regclass)`]
+  team_id bigint [not null]
+  name "character varying(255)" [not null]
+  is_active boolean [not null, default: true]
+  counts_for_approval boolean [not null, default: true]
+  curriculum_part "character varying(255)" [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, name) [unique]
   }
 }
 
@@ -213,6 +271,12 @@ Ref: calendar_events.created_by > users.id
 
 Ref: calendar_events.team_id > teams.id
 
+Ref: grading_scheme_concepts.team_id > teams.id
+
+Ref: grading_scheme_concepts.(team_id, grading_scheme_id) > grading_schemes.(team_id, id)
+
+Ref: grading_schemes.team_id > teams.id
+
 Ref: passkeys.user_id > users.id
 
 Ref: school_days.academic_year_id > academic_years.id
@@ -222,6 +286,8 @@ Ref: school_days.calendar_event_id > calendar_events.id
 Ref: school_days.team_id > teams.id
 
 Ref: school_signatories.team_id > teams.id
+
+Ref: subjects.team_id > teams.id
 
 Ref: team_invitations.invited_by > users.id
 

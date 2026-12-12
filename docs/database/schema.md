@@ -70,6 +70,50 @@ Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on upd
 
 Indexes: grade_levels_name_unique (name) UNIQUE; grade_levels_position_unique (position) UNIQUE
 
+## grading_scheme_concepts
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('grading_scheme_concepts_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| grading_scheme_id | bigint | no |  | FK |
+| name | character varying(255) | no |  |  |
+| position | smallint | no |  |  |
+| is_passing_threshold | boolean | no | false |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: grading_scheme_concepts_team_id_grading_scheme_id_name_unique (team_id, grading_scheme_id, name) UNIQUE; grading_scheme_concepts_team_id_grading_scheme_id_position_uniq (team_id, grading_scheme_id, position) UNIQUE; grading_scheme_concepts_threshold_unique (team_id, grading_scheme_id) UNIQUE
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, grading_scheme_id -> grading_schemes.team_id, id (on delete: restrict, on update: no action)
+
+## grading_schemes
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('grading_schemes_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| name | character varying(255) | no |  |  |
+| type | character varying(255) | no |  |  |
+| scale_min | numeric(5,2) | yes |  |  |
+| scale_max | numeric(5,2) | yes |  |  |
+| passing_score | numeric(5,2) | yes |  |  |
+| averaging_method | character varying(255) | no | 'arithmetic'::character varying |  |
+| annual_method | character varying(255) | no | 'simple_average'::character varying |  |
+| decimal_places | smallint | no | '1'::smallint |  |
+| minimum_attendance_percentage | smallint | no | '75'::smallint |  |
+| justified_absences_count_as_absence | boolean | no | true |  |
+| period_recovery_enabled | boolean | no | false |  |
+| final_recovery_enabled | boolean | no | false |  |
+| period_recovery_method | character varying(255) | yes |  |  |
+| final_recovery_method | character varying(255) | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: grading_schemes_team_id_id_unique (team_id, id) UNIQUE; grading_schemes_team_id_name_unique (team_id, name) UNIQUE
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
 ## passkeys
 
 | Column | Type | Null | Default | Key |
@@ -121,6 +165,23 @@ Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on upd
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
 Indexes: school_signatories_team_id_is_active_index (team_id, is_active)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## subjects
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('subjects_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| name | character varying(255) | no |  |  |
+| is_active | boolean | no | true |  |
+| counts_for_approval | boolean | no | true |  |
+| curriculum_part | character varying(255) | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: subjects_team_id_name_unique (team_id, name) UNIQUE
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 
