@@ -23,7 +23,7 @@ export type TeamInvitation = {
   email: string;
   role: TeamRole;
   role_label: string;
-  created_at: string;
+  created_at: string | null;
 };
 
 export type TeamInvitationContext = {

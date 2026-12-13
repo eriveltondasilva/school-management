@@ -33,13 +33,13 @@ type Props = {
 };
 
 export default function InviteMemberModal({ team, availableRoles, open, onOpenChange }: Props) {
-  const [inviteRole, setInviteRole] = useState<RoleOption['value']>('member');
+  const [inviteRole, setInviteRole] = useState<RoleOption['value']>('teacher');
 
   const handleOpenChange = (nextOpen: boolean) => {
     onOpenChange(nextOpen);
 
     if (!nextOpen) {
-      setInviteRole('member');
+      setInviteRole('teacher');
     }
   };
 
