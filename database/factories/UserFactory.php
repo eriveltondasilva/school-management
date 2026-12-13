@@ -66,6 +66,18 @@ final class UserFactory extends Factory
     }
 
     /**
+     * Also make the user a teacher in an existing school.
+     */
+    public function teacherIn(int $teamId): static
+    {
+        return $this->afterCreating(function (User $user) use ($teamId): void {
+            Team::query()->findOrFail($teamId)->members()->attach($user, [
+                'role' => TeamRole::Teacher->value,
+            ]);
+        });
+    }
+
+    /**
      * Indicate that the user is a platform-wide super admin.
      */
     public function superAdmin(): static
