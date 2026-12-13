@@ -10,8 +10,8 @@ use App\Http\Requests\Teams\SaveTeamRequest;
 use App\Models\Membership;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -22,10 +22,8 @@ final class TeamController extends Controller
     /**
      * Display a listing of the user's teams.
      */
-    public function index(Request $request): Response
+    public function index(#[CurrentUser] User $user): Response
     {
-        $user = $request->user();
-
         return Inertia::render('teams/index', [
             'teams' => $user->toUserTeams(includeCurrent: true),
         ]);
@@ -34,11 +32,9 @@ final class TeamController extends Controller
     /**
      * Show the team edit page.
      */
-    public function edit(Request $request, Team $team): Response
+    public function edit(Team $team, #[CurrentUser] User $user): Response
     {
         Gate::authorize('view', $team);
-
-        $user = $request->user();
 
         return Inertia::render('teams/edit', [
             'team' => [
@@ -67,7 +63,7 @@ final class TeamController extends Controller
                     'email' => $invitation->email,
                     'role' => $invitation->role->value,
                     'role_label' => $invitation->role->label(),
-                    'created_at' => $invitation->created_at->toISOString(),
+                    'created_at' => $invitation->created_at?->toISOString(),
                 ]),
             'permissions' => $user->toTeamPermissions($team),
             'availableRoles' => TeamRole::assignable(),
@@ -97,11 +93,11 @@ final class TeamController extends Controller
     /**
      * Switch the user's current team.
      */
-    public function switch(Request $request, Team $team): RedirectResponse
+    public function switch(Team $team, #[CurrentUser] User $user): RedirectResponse
     {
-        abort_unless($request->user()->belongsToTeam($team), 403);
+        abort_unless($user->belongsToTeam($team), 403);
 
-        $request->user()->switchTeam($team);
+        $user->switchTeam($team);
 
         return back();
     }

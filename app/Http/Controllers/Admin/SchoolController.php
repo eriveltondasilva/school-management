@@ -10,6 +10,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSchoolRequest;
 use App\Models\Team;
 use App\Models\TeamInvitation;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -45,12 +47,12 @@ final class SchoolController extends Controller
         return Inertia::render('admin/schools/index', ['schools' => $schools]);
     }
 
-    public function store(StoreSchoolRequest $request, CreateSchool $createSchool): RedirectResponse
+    public function store(StoreSchoolRequest $request, CreateSchool $createSchool, #[CurrentUser] User $user): RedirectResponse
     {
         Gate::authorize('create', Team::class);
 
         $createSchool->handle(
-            $request->user(),
+            $user,
             $request->validated('name'),
             $request->validated('admin_email'),
         );

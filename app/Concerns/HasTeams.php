@@ -145,7 +145,7 @@ trait HasTeams
     public function fallbackTeam(?Team $excluding = null): ?Team
     {
         return $this->teams()
-            ->when($excluding, fn ($query) => $query->where('teams.id', '!=', $excluding->id))
+            ->when($excluding, fn ($query, Team $excluded) => $query->where('teams.id', '!=', $excluded->id))
             ->orderByRaw('LOWER(teams.name)')
             ->first();
     }
