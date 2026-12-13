@@ -21,6 +21,8 @@ return new class extends Migration
             $table->timestampsTz();
 
             $table->unique(['team_id', 'name']);
+            // Target of composite foreign keys, so a child row cannot point to another school.
+            $table->unique(['team_id', 'id']);
         });
 
         DB::statement("ALTER TABLE subjects ADD CONSTRAINT subjects_curriculum_part_check CHECK (curriculum_part IN ('base_nacional', 'diversificada'))");

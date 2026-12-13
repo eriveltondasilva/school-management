@@ -20,6 +20,8 @@ return new class extends Migration
             $table->timestampsTz();
 
             $table->unique(['team_id', 'year']);
+            // Target of composite foreign keys, so a child row cannot point to another school.
+            $table->unique(['team_id', 'id']);
         });
 
         DB::statement('ALTER TABLE academic_years ADD CONSTRAINT academic_years_dates_check CHECK (end_date >= start_date)');

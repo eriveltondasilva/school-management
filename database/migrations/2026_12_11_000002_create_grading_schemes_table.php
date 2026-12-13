@@ -49,6 +49,9 @@ return new class extends Migration
             'recovery_required' => "type <> 'numeric'
                 OR ((NOT period_recovery_enabled OR period_recovery_method IS NOT NULL)
                     AND (NOT final_recovery_enabled OR final_recovery_method IS NOT NULL))",
+            'concept_without_recovery' => "type <> 'concept'
+                OR (NOT period_recovery_enabled AND NOT final_recovery_enabled
+                    AND period_recovery_method IS NULL AND final_recovery_method IS NULL)",
         ];
 
         foreach ($checks as $name => $expression) {
