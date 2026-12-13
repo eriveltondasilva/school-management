@@ -20,11 +20,12 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Terminal:** `sed` não existe (dá "O sistema não pode encontrar o caminho especificado"); `grep` e `cat` funcionam. Para edições em lote, usar um script PHP temporário (`php arquivo.php`, apagar depois) ou editar à mão. Apagar arquivo: `del caminho\arquivo`. Um comando por linha: `\` não quebra linha.
 - **Testes:** Pest, estilo `test('descrição', function () { ... })`. A saída do `php artisan test` pode vir em JSON (pacote `laravel/pao`) ou no formato padrão do Pest. Para diagnóstico bastam o resumo, os nomes dos testes que falharam e as mensagens distintas.
 - **Qualidade:** `composer check` roda `lint`, `types`, `types:coverage` e `test`; `composer test` roda só o Pest; `composer lint:fix` corrige o estilo. O `pint.json` exige `strict_types`, `final class` e ordem de membros. O hook de pre-commit roda `vp staged` (Pint nos PHP). O composer test também roda pest --type-coverage --min=100 (test:types), entre o PHPStan e o artisan test.
-- **Bancos:** `escola` (dev) e `escola_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
+- **Bancos:** `school_management` (dev) e `school_management_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
 - **Fuso do PostgreSQL:** o servidor local está em `America/Sao_Paulo`, não em UTC. Sem `'timezone' => 'UTC'` na conexão `pgsql` (`config/database.php`), o `timestamptz` grava as datas deslocadas em 3 horas. Foi o que fez falhar o teste de convite expirado há 1 minuto.
 - **Patches:** `git apply` só funciona se o arquivo do projeto for idêntico ao de referência, e os testes e alguns arquivos diferem do kit (o installer gera Pest e remove o registro). Preferir arquivos completos por arquivo, ou comandos.
 - **Arquivos do projeto no Claude:** somente leitura para a IA; o que ela altera só vale depois de aplicado no repositório e atualizado no projeto.
 - **Schema para o chat:** `composer db:schema` roda as migrations no banco de dev e regenera docs/database/schema.md, que é o arquivo anexado ao projeto no Claude. O schema não mostra CHECKs nem o WHERE dos índices parciais (valem os arquivos do plano). `composer stage:done` fecha a etapa (`db:schema`, `lint:fix` e `check`).
+- **CI no GitHub Actions:** `tests.yml` (Pest com PostgreSQL 18 e build do front) e `quality.yml` (jobs `backend`, `frontend` e `security`, em paralelo). Os workflows chamam os scripts granulares do Composer e do Bun, e não o `composer ci`.
 
 ## Descobertas do starter kit
 
