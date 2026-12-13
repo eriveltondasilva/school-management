@@ -6,6 +6,7 @@ use App\Actions\Calendar\SyncSchoolDays;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicYear;
 use App\Models\CalendarEvent;
+use App\Models\Classroom;
 use App\Models\SchoolDay;
 use App\Models\Team;
 use App\Support\CurrentTeam;
@@ -22,8 +23,8 @@ beforeEach(function (): void {
 
     $this->holiday = CalendarEvent::factory()->holiday()->on('2026-02-04')->create($owner);
     CalendarEvent::factory()->makeupDay(3)->on('2026-02-07')->create($owner);
-    // No FK to classrooms until step 5.
-    CalendarEvent::factory()->holiday()->on('2026-02-05')->create([...$owner, 'classroom_id' => 1]);
+    $this->classroom = Classroom::factory()->create($owner);
+    CalendarEvent::factory()->holiday()->on('2026-02-05')->create([...$owner, 'classroom_id' => $this->classroom->id]);
 
     app(SyncSchoolDays::class)->handle($this->year);
 });
@@ -52,7 +53,7 @@ test('gera os dias letivos a partir dos períodos e eventos', function (): void 
     expect((clone $school)->count())->toBe(11)
         ->and((clone $school)->where('is_instructional', true)->count())->toBe(10)
         ->and($saturday->follows_weekday)->toBe(3)
-        ->and(SchoolDay::query()->where('classroom_id', 1)->sole()->is_instructional)->toBeFalse();
+        ->and(SchoolDay::query()->where('classroom_id', $this->classroom->id)->sole()->is_instructional)->toBeFalse();
 });
 
 test('o estado atual é igual ao reconstruído a partir dos eventos', function (): void {
