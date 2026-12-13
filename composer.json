@@ -76,9 +76,6 @@
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
-        "pre-command-run": [
-            "@putenv PAO_FORCE=false"
-        ],
 
         "lint": "pint --parallel --test",
         "lint:fix": "pint --parallel",
