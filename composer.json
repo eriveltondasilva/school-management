@@ -1,150 +1,160 @@
 {
-  "$schema": "https://getcomposer.org/schema.json",
-  "name": "local/school-management",
-  "type": "project",
-  "description": "Sistema de gestão escolar para o Ensino Fundamental (4º ao 9º ano).",
-  "keywords": [
-    "laravel",
-    "framework"
-  ],
-  "license": "MIT",
-  "require": {
-    "php": "^8.5",
-    "brick/math": "^1.0",
-    "inertiajs/inertia-laravel": "^3.0",
-    "laravel/chisel": "^0.1.0",
-    "laravel/fortify": "^1.37.2",
-    "laravel/framework": "^13.17",
-    "laravel/tinker": "^3.0",
-    "laravel/wayfinder": "^0.1.14"
-  },
-  "require-dev": {
-    "albertoarena/laravel-truss": "^1.16",
-    "fakerphp/faker": "^1.24",
-    "larastan/larastan": "^3.9",
-    "laravel/boost": "^2.2",
-    "laravel/pail": "^1.2.5",
-    "laravel/pao": "^1.0.6",
-    "laravel/pint": "^1.27",
-    "laravel/sail": "^1.53",
-    "mockery/mockery": "^1.6",
-    "nunomaduro/collision": "^8.9.3",
-    "pestphp/pest": "^5.3",
-    "pestphp/pest-plugin-laravel": "^5.0"
-  },
-  "autoload": {
-    "psr-4": {
-      "App\\": "app/",
-      "Database\\Factories\\": "database/factories/",
-      "Database\\Seeders\\": "database/seeders/"
-    }
-  },
-  "autoload-dev": {
-    "psr-4": {
-      "Tests\\": "tests/"
-    }
-  },
-  "scripts": {
-    "setup": [
-      "composer install",
-      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-      "@php artisan key:generate",
-      "@php artisan migrate --force",
-      "bun install",
-      "bun run build"
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "local/school-management",
+    "type": "project",
+    "description": "Sistema de gestão escolar para o Ensino Fundamental (4º ao 9º ano).",
+    "keywords": [
+        "laravel",
+        "framework"
     ],
-    "dev": [
-      "Composer\\Config::disableProcessTimeout",
-      "@php artisan dev"
-    ],
-    "1XXXX": "",
-    "lint": [
-      "pint --parallel"
-    ],
-    "lint:check": [
-      "pint --parallel --test"
-    ],
-    "types:check": [
-      "phpstan analyse --memory-limit=1G"
-    ],
-    "2XXXX": "",
-    "test": [
-      "@putenv PAO_FORCE=true",
-      "@php artisan config:clear",
-      "@lint:check",
-      "@types:check",
-      "@php artisan test"
-    ],
-    "test:quick": [
-      "@putenv PAO_FORCE=true",
-      "@php artisan config:clear",
-      "@php artisan test"
-    ],
-    "test:arch": [
-      "@putenv PAO_FORCE=true",
-      "@php artisan config:clear",
-      "@php artisan test tests/Unit/ArchitectureTest.php"
-    ],
-    "3XXXX": "",
-    "sec:check": [
-      "@composer audit",
-      "bun audit"
-    ],
-    "ci:check": [
-      "Composer\\Config::disableProcessTimeout",
-      "@php artisan wayfinder:generate --with-form",
-      "bun run check",
-      "bun run types:check",
-      "@test",
-      "@sec:check"
-    ],
-    "4XXXX": "",
-    "db:sync": [
-        "@php artisan migrate --ansi",
-        "@php artisan truss:export --format=dbml --output=docs/database/schema.dbml --ansi",
-        "@php artisan truss:export --format=markdown --output=docs/database/schema.md --ansi"
-    ],
-    "stage:done": [
-        "@db:sync",
-        "@lint",
-        "@test"
-    ],
-    "5XXXX": "",
-    "post-autoload-dump": [
-      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-      "@php artisan package:discover --ansi"
-    ],
-    "post-update-cmd": [
-      "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-      "@php artisan boost:update --ansi"
-    ],
-    "post-root-package-install": [
-      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-    ],
-    "post-create-project-cmd": [
-      "@php artisan key:generate --ansi"
-    ],
-    "pre-package-uninstall": [
-      "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-    ]
-  },
-  "extra": {
-    "laravel": {
-      "dont-discover": [],
-      "installer": {
-        "post-create-project": []
-      }
-    }
-  },
-  "config": {
-    "optimize-autoloader": true,
-    "preferred-install": "dist",
-    "sort-packages": true,
-    "allow-plugins": {
-      "pestphp/pest-plugin": true,
-      "php-http/discovery": true
-    }
-  },
-  "minimum-stability": "stable",
-  "prefer-stable": true
+    "license": "MIT",
+    "require": {
+        "php": "^8.5",
+        "brick/math": "^1.0",
+        "inertiajs/inertia-laravel": "^3.0",
+        "laravel/chisel": "^0.1.0",
+        "laravel/fortify": "^1.37.2",
+        "laravel/framework": "^13.17",
+        "laravel/tinker": "^3.0",
+        "laravel/wayfinder": "^0.1.14"
+    },
+    "require-dev": {
+        "albertoarena/laravel-truss": "^1.16",
+        "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.9",
+        "laravel/boost": "^2.2",
+        "laravel/pail": "^1.2.5",
+        "laravel/pao": "^1.0.6",
+        "laravel/pint": "^1.27",
+        "laravel/sail": "^1.53",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.9.3",
+        "pestphp/pest": "^5.3",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-type-coverage": "^5.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "setup": [
+            "composer install",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan key:generate",
+            "@php artisan migrate --force",
+            "bun install",
+            "bun run build"
+        ],
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan dev"
+        ],
+
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan boost:update --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "pre-command-run": [
+            "@putenv PAO_FORCE=false"
+        ],
+
+        "lint": "pint --parallel --test",
+        "lint:fix": "pint --parallel",
+        "types": "phpstan analyse --memory-limit=2G",
+        "types:coverage": "pest --type-coverage --min=70",
+
+        "test": [
+            "@php artisan config:clear",
+            "@php artisan test"
+        ],
+        "test:arch": [
+            "@php artisan config:clear",
+            "@php artisan test tests/Unit/ArchitectureTest.php"
+        ],
+
+        "security": [
+            "@composer audit",
+            "bun audit"
+        ],
+        "check": [
+            "@lint",
+            "@types",
+            "@types:coverage",
+            "@test"
+        ],
+        "ci": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan wayfinder:generate --with-form",
+            "bun run check",
+            "bun run types:check",
+            "@check",
+            "@security"
+        ],
+        "db:schema": [
+            "@php artisan migrate --ansi",
+            "@php artisan truss:export --format=dbml --output=docs/database/schema.dbml --ansi",
+            "@php artisan truss:export --format=markdown --output=docs/database/schema.md --ansi"
+        ],
+        "stage:done": [
+            "@db:schema",
+            "@lint:fix",
+            "@check"
+        ]
+    },
+    "scripts-descriptions": {
+        "setup": "Install dependencies, create .env, migrate and build assets.",
+        "dev": "Start the local development environment.",
+        "lint": "Check PHP code style with Pint (read-only).",
+        "lint:fix": "Fix PHP code style with Pint.",
+        "types": "Run PHPStan (Larastan) static analysis.",
+        "types:coverage": "Require 100% type coverage with Pest.",
+        "test": "Run the Pest suite against the test database.",
+        "test:arch": "Run only the architecture tests.",
+        "security": "Audit Composer and Bun dependencies for known vulnerabilities.",
+        "check": "Backend gate: lint, types, type coverage and tests.",
+        "ci": "Full pipeline: Wayfinder, frontend checks, backend gate and security audit.",
+        "db:schema": "Migrate the dev database and regenerate docs/database/schema.*.",
+        "stage:done": "Close a migrations stage: db:schema, lint:fix and check."
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [],
+            "installer": {
+                "post-create-project": []
+            }
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }

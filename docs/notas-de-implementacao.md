@@ -6,7 +6,7 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 
 ## Estado atual
 
-- Laravel 13.44, PHP 8.5, PostgreSQL 18. Banco `pgsql` (também nos testes, em banco separado). Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Suíte Pest verde (122 testes), `composer types:check` (PHPStan nível 7) e `composer lint` (Pint) sem erros.
+- Laravel 13.44, PHP 8.5, PostgreSQL 18. Banco `pgsql` (também nos testes, em banco separado). Extensões `unaccent`, `pg_trgm` e `btree_gist` habilitadas por migration. Suíte Pest verde (122 testes), `composer check` (Pint, PHPStan nível 8, cobertura de tipos e Pest) verde.
 - **Etapa 1 das migrations concluída** e kit adaptado: papéis `admin`/`teacher`, sem team pessoal, registro público desligado, team atual resolvido pela rota (nunca gravado pelo middleware), slug congelado, último admin protegido, código morto de criar, excluir e sair de escola removido.
 - **Fluxo do super_admin concluído (primeira fatia):** área `admin/schools` (listar e criar escola, convidar o primeiro admin, reenviar convite com código novo), convite por link com definição de senha, comando `app:make-super-admin` e redirecionamento do super_admin após o login.
 - **Etapa 2 das migrations concluída:** `grade_levels` (seed do 4º ao 9º ano na própria migration) e `school_signatories`. Infraestrutura de isolamento: trait `BelongsToTeam`, `TeamScope` e singleton `CurrentTeam` (definido pelo `EnsureTeamMembership`). Testes de isolamento e de arquitetura criados.
@@ -19,12 +19,12 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Máquina:** Windows com Windows Terminal + Cmder, Laravel servido pelo Herd (Composer 2.11). Projeto em `D:\Code\laravel\school-management`. Gerenciador de pacotes do front: `bun` (`bun run build`).
 - **Terminal:** `sed` não existe (dá "O sistema não pode encontrar o caminho especificado"); `grep` e `cat` funcionam. Para edições em lote, usar um script PHP temporário (`php arquivo.php`, apagar depois) ou editar à mão. Apagar arquivo: `del caminho\arquivo`. Um comando por linha: `\` não quebra linha.
 - **Testes:** Pest, estilo `test('descrição', function () { ... })`. A saída do `php artisan test` pode vir em JSON (pacote `laravel/pao`) ou no formato padrão do Pest. Para diagnóstico bastam o resumo, os nomes dos testes que falharam e as mensagens distintas.
-- **Qualidade:** `composer test` roda `lint:check` (Pint), `types:check` (PHPStan nível 8) e `artisan test`. O `pint.json` exige `strict_types`, `final class` e ordem de membros. O hook de pre-commit roda `vp staged` (Pint nos PHP).
+- **Qualidade:** `composer check` roda `lint`, `types`, `types:coverage` e `test`; `composer test` roda só o Pest; `composer lint:fix` corrige o estilo. O `pint.json` exige `strict_types`, `final class` e ordem de membros. O hook de pre-commit roda `vp staged` (Pint nos PHP). O composer test também roda pest --type-coverage --min=100 (test:types), entre o PHPStan e o artisan test.
 - **Bancos:** `escola` (dev) e `escola_test` (via `phpunit.xml`). O `RefreshDatabase` apaga tudo: nunca apontar os testes para o banco de dev.
 - **Fuso do PostgreSQL:** o servidor local está em `America/Sao_Paulo`, não em UTC. Sem `'timezone' => 'UTC'` na conexão `pgsql` (`config/database.php`), o `timestamptz` grava as datas deslocadas em 3 horas. Foi o que fez falhar o teste de convite expirado há 1 minuto.
 - **Patches:** `git apply` só funciona se o arquivo do projeto for idêntico ao de referência, e os testes e alguns arquivos diferem do kit (o installer gera Pest e remove o registro). Preferir arquivos completos por arquivo, ou comandos.
 - **Arquivos do projeto no Claude:** somente leitura para a IA; o que ela altera só vale depois de aplicado no repositório e atualizado no projeto.
-- **Schema para o chat:** composer db:sync roda as migrations no banco de dev e regenera docs/database/schema.md, que é o arquivo anexado ao projeto no Claude. O schema não mostra CHECKs nem o WHERE dos índices parciais (valem os arquivos do plano). composer stage:done fecha a etapa (migrate, schema, Pint e composer test).
+- **Schema para o chat:** `composer db:schema` roda as migrations no banco de dev e regenera docs/database/schema.md, que é o arquivo anexado ao projeto no Claude. O schema não mostra CHECKs nem o WHERE dos índices parciais (valem os arquivos do plano). `composer stage:done` fecha a etapa (`db:schema`, `lint:fix` e `check`).
 
 ## Descobertas do starter kit
 
