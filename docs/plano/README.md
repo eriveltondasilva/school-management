@@ -19,7 +19,8 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. **Tudo
 4. Onde cada coisa vive: decisão de negócio ou arquitetura no plano; fato de ambiente, ferramenta ou comportamento do kit nas notas. Nota que vira regra sobe para o plano. O `project.md` só resume o plano, nunca traz decisão nova.
 5. Os arquivos do projeto no Claude são somente leitura para a IA e só valem depois de o usuário aplicá-los no repositório. Em divergência, vale o que o usuário disser no chat, e a IA aponta a diferença.
 6. Ao criar ou alterar arquivos, terminar a resposta com a lista "Onde colocar": o caminho de cada arquivo a partir da raiz, indicando se é novo ou substitui um existente.
-7. Uma etapa só termina quando o usuário confirma o `composer check` verde. Nesse momento, avisar para abrir um chat novo e entregar: os blocos "Atualizar" pendentes, os arquivos a atualizar ou anexar no projeto e o texto de abertura do próximo chat, pronto para colar, com o próximo passo e as pendências que o afetam.
+7. Uma etapa só termina quando o usuário confirma o `composer test` verde. Nesse momento, avisar para abrir um chat novo e entregar: os blocos "Atualizar" pendentes, os arquivos a atualizar ou anexar no projeto e o texto de abertura do próximo chat, pronto para colar, com o próximo passo e as pendências que o afetam.
+8. Começar cada resposta com uma linha curta dizendo se o nível médio de esforço basta para a tarefa ou se vale subir (regras que cruzam vários arquivos do plano, cálculos com muitas combinações, concorrência ou integridade difícil, refatorações grandes). Partir do princípio de que o usuário está no médio.
 
 ## Convenção de nomes
 
