@@ -7,13 +7,10 @@ namespace App\Support;
 use App\Exceptions\MissingCurrentTeamException;
 use App\Models\Team;
 use Closure;
-use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Container\Attributes\Scoped;
 
-/**
- * Holds the team (school) of the current request, job or command.
- * Bound as a singleton in AppServiceProvider.
- */
-#[Singleton]
+/** Holds the team (school) of the current request, job or command. Bound as a singleton in AppServiceProvider. */
+#[Scoped]
 final class CurrentTeam
 {
     private ?int $teamId = null;

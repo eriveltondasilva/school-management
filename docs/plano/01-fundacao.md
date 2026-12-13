@@ -18,7 +18,7 @@ Aplicada na etapa 1 e na limpeza do código morto de criar, excluir e sair de es
 
 ## Multi-tenancy
 
-- Team = escola (sem tabela `schools`), sem lib de tenancy. Jobs e comandos recebem o team por um `CurrentTeam` singleton + job middleware. A UI exibe "Escola".
+- Team = escola (sem tabela `schools`), sem lib de tenancy. Jobs e comandos recebem o team por um `CurrentTeam` com escopo por request/job (`#[Scoped]`) + job middleware. A UI exibe "Escola".
 - **Isolamento:** validação por team em toda Action/Rule; unique `(team_id, id)` e FK composta nas tabelas sensíveis (`enrollments`, `attendances`, `assessment_results`); teste de isolamento entre duas escolas.
 - **Team atual:** derivado da rota, nunca de estado persistido (duas abas em escolas diferentes gravariam no team errado). `users.current_team_id` serve só para redirecionar após o login e muda no login e em `teams.switch`. A pertença é validada no route binding. O `EnsureTeamMembership` não grava nada.
 - Todo registro escolar tem `team_id` (global scope). Exceção: `grade_levels` (global).
