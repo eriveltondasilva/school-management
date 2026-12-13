@@ -12,6 +12,7 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -23,7 +24,7 @@ final class SchoolController extends Controller
     {
         $schools = Team::query()
             ->withCount('members')
-            ->with(['invitations' => fn ($query) => $query
+            ->with(['invitations' => /** @param HasMany<TeamInvitation, Team> $query */ fn (HasMany $query) => $query
                 ->whereNull('accepted_at')
                 ->where('role', TeamRole::Admin->value)
                 ->latest()])

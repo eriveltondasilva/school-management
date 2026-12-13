@@ -11,7 +11,7 @@ use App\Models\User;
 
 final class CreateInvitation
 {
-    public const VALID_DAYS = 3;
+    public const int VALID_DAYS = 3;
 
     public function handle(Team $team, string $email, TeamRole $role, User $inviter): TeamInvitation
     {

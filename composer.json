@@ -80,7 +80,7 @@
         "lint": "pint --parallel --test",
         "lint:fix": "pint --parallel",
         "types": "phpstan analyse --memory-limit=2G",
-        "types:coverage": "pest --type-coverage --min=70",
+        "types:coverage": "pest --type-coverage --min=100",
 
         "test": [
             "@php artisan config:clear",
