@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'verified', EnsureSuperAdmin::class])
-    ->group(function () {
+    ->group(function (): void {
         Route::get('schools', [SchoolController::class, 'index'])->name('schools.index');
         Route::post('schools', [SchoolController::class, 'store'])->name('schools.store');
         Route::post('schools/{team}/invitations/{invitation:id}/resend', [SchoolInvitationController::class, 'resend'])

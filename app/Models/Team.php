@@ -109,7 +109,7 @@ final class Team extends Model
     {
         parent::boot();
 
-        self::creating(function (Team $team) {
+        self::creating(function (Team $team): void {
             if (empty($team->slug)) {
                 $team->slug = static::generateUniqueTeamSlug($team->name);
             }

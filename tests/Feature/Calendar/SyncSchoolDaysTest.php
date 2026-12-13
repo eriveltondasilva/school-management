@@ -10,7 +10,7 @@ use App\Models\SchoolDay;
 use App\Models\Team;
 use App\Support\CurrentTeam;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $team = Team::factory()->create();
     app(CurrentTeam::class)->set($team);
 
@@ -45,7 +45,7 @@ function schoolDaysSnapshot(): array
         ->all();
 }
 
-test('gera os dias letivos a partir dos períodos e eventos', function () {
+test('gera os dias letivos a partir dos períodos e eventos', function (): void {
     $school = SchoolDay::query()->whereNull('classroom_id');
     $saturday = SchoolDay::query()->whereDate('date', '2026-02-07')->sole();
 
@@ -55,7 +55,7 @@ test('gera os dias letivos a partir dos períodos e eventos', function () {
         ->and(SchoolDay::query()->where('classroom_id', 1)->sole()->is_instructional)->toBeFalse();
 });
 
-test('o estado atual é igual ao reconstruído a partir dos eventos', function () {
+test('o estado atual é igual ao reconstruído a partir dos eventos', function (): void {
     $holidayRow = SchoolDay::query()->where('calendar_event_id', $this->holiday->id)->sole();
 
     app(SyncSchoolDays::class)->handle($this->year, removing: $this->holiday);

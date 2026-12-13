@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
 use Illuminate\Support\Facades\Notification;
 
-test('team invitations can be created', function () {
+test('team invitations can be created', function (): void {
     Notification::fake();
 
     $admin = User::factory()->create();
@@ -31,7 +31,7 @@ test('team invitations can be created', function () {
     ]);
 });
 
-test('invitation email for existing users uses login route', function () {
+test('invitation email for existing users uses login route', function (): void {
     $admin = User::factory()->create();
     User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
@@ -50,7 +50,7 @@ test('invitation email for existing users uses login route', function () {
     expect(mb_strtolower(implode(' ', $mail->introLines)))->toContain('log in');
 });
 
-test('invitation email for unknown users links to the password page', function () {
+test('invitation email for unknown users links to the password page', function (): void {
     $admin = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -68,7 +68,7 @@ test('invitation email for unknown users links to the password page', function (
     expect(mb_strtolower(implode(' ', $mail->introLines)))->toContain('password');
 });
 
-test('team invitations can be created by admins', function () {
+test('team invitations can be created by admins', function (): void {
     Notification::fake();
 
     $firstAdmin = User::factory()->create();
@@ -86,7 +86,7 @@ test('team invitations can be created by admins', function () {
         ->assertRedirect(route('teams.edit', $team));
 });
 
-test('existing team members cannot be invited', function () {
+test('existing team members cannot be invited', function (): void {
     Notification::fake();
 
     $admin = User::factory()->create();
@@ -104,7 +104,7 @@ test('existing team members cannot be invited', function () {
         ->assertSessionHasErrors('email');
 });
 
-test('duplicate invitations cannot be created', function () {
+test('duplicate invitations cannot be created', function (): void {
     Notification::fake();
 
     $admin = User::factory()->create();
@@ -126,7 +126,7 @@ test('duplicate invitations cannot be created', function () {
         ->assertSessionHasErrors('email');
 });
 
-test('team invitations cannot be created by teachers', function () {
+test('team invitations cannot be created by teachers', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -142,7 +142,7 @@ test('team invitations cannot be created by teachers', function () {
         ->assertForbidden();
 });
 
-test('team invitations can be cancelled by admins', function () {
+test('team invitations can be cancelled by admins', function (): void {
     $admin = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -160,7 +160,7 @@ test('team invitations can be cancelled by admins', function () {
     $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
-test('team invitations can be accepted', function () {
+test('team invitations can be accepted', function (): void {
     $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
@@ -184,7 +184,7 @@ test('team invitations can be accepted', function () {
     expect($invitation->fresh()->accepted_at)->not->toBeNull();
 });
 
-test('team invitations can be declined by the invited user', function () {
+test('team invitations can be declined by the invited user', function (): void {
     $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
@@ -204,7 +204,7 @@ test('team invitations can be declined by the invited user', function () {
     $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
-test('team invitations cannot be declined by uninvited user', function () {
+test('team invitations cannot be declined by uninvited user', function (): void {
     $admin = User::factory()->create();
     $uninvitedUser = User::factory()->create(['email' => 'uninvited@example.com']);
     $team = Team::factory()->create();
@@ -224,7 +224,7 @@ test('team invitations cannot be declined by uninvited user', function () {
     $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
-test('accepted team invitations cannot be declined', function () {
+test('accepted team invitations cannot be declined', function (): void {
     $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();
@@ -244,7 +244,7 @@ test('accepted team invitations cannot be declined', function () {
     $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
-test('team invitations cannot be accepted by uninvited user', function () {
+test('team invitations cannot be accepted by uninvited user', function (): void {
     $admin = User::factory()->create();
     $uninvitedUser = User::factory()->create(['email' => 'uninvited@example.com']);
     $team = Team::factory()->create();
@@ -264,7 +264,7 @@ test('team invitations cannot be accepted by uninvited user', function () {
     expect($uninvitedUser->fresh()->belongsToTeam($team))->toBeFalse();
 });
 
-test('expired invitations cannot be accepted', function () {
+test('expired invitations cannot be accepted', function (): void {
     $admin = User::factory()->create();
     $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
     $team = Team::factory()->create();

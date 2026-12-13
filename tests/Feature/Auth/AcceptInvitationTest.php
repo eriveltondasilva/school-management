@@ -24,7 +24,7 @@ function pendingAdminInvitation(array $attributes = []): TeamInvitation
     ], $attributes));
 }
 
-test('the invitation link shows the password form for a new user', function () {
+test('the invitation link shows the password form for a new user', function (): void {
     $invitation = pendingAdminInvitation();
 
     $this->get(route('invitations.join.show', $invitation->code))
@@ -36,7 +36,7 @@ test('the invitation link shows the password form for a new user', function () {
         );
 });
 
-test('the invitation link redirects to login when the account already exists', function () {
+test('the invitation link redirects to login when the account already exists', function (): void {
     $invitation = pendingAdminInvitation();
     User::factory()->create(['email' => 'diretor@example.com']);
 
@@ -44,7 +44,7 @@ test('the invitation link redirects to login when the account already exists', f
         ->assertRedirect(route('login', ['invitation' => $invitation->code]));
 });
 
-test('expired and accepted invitation links are not found', function () {
+test('expired and accepted invitation links are not found', function (): void {
     $expired = pendingAdminInvitation(['expires_at' => now()->subMinute()]);
     $accepted = pendingAdminInvitation(['email' => 'outro@example.com', 'accepted_at' => now()]);
 
@@ -52,7 +52,7 @@ test('expired and accepted invitation links are not found', function () {
     $this->get(route('invitations.join.show', $accepted->code))->assertNotFound();
 });
 
-test('a new user can set a password and join the school', function () {
+test('a new user can set a password and join the school', function (): void {
     $invitation = pendingAdminInvitation();
 
     $this->post(route('invitations.join.store', $invitation->code), [
@@ -72,7 +72,7 @@ test('a new user can set a password and join the school', function () {
     expect($invitation->fresh()->isAccepted())->toBeTrue();
 });
 
-test('the password confirmation is required', function () {
+test('the password confirmation is required', function (): void {
     $invitation = pendingAdminInvitation();
 
     $this->post(route('invitations.join.store', $invitation->code), [
@@ -86,7 +86,7 @@ test('the password confirmation is required', function () {
     expect($invitation->fresh()->isPending())->toBeTrue();
 });
 
-test('a used invitation cannot create another account', function () {
+test('a used invitation cannot create another account', function (): void {
     $invitation = pendingAdminInvitation(['accepted_at' => now()]);
 
     $this->post(route('invitations.join.store', $invitation->code), [
@@ -98,7 +98,7 @@ test('a used invitation cannot create another account', function () {
     expect(User::where('email', 'diretor@example.com')->exists())->toBeFalse();
 });
 
-test('an existing account is sent to login instead of being overwritten', function () {
+test('an existing account is sent to login instead of being overwritten', function (): void {
     $invitation = pendingAdminInvitation();
     $existing = User::factory()->create(['email' => 'diretor@example.com', 'name' => 'Original']);
 

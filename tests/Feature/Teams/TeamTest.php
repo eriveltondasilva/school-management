@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the teams index page can be rendered', function () {
+test('the teams index page can be rendered', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -17,7 +17,7 @@ test('the teams index page can be rendered', function () {
         ->assertOk();
 });
 
-test('team slug uses next available suffix', function () {
+test('team slug uses next available suffix', function (): void {
     Notification::fake();
 
     $superAdmin = User::factory()->superAdmin()->create();
@@ -35,12 +35,12 @@ test('team slug uses next available suffix', function () {
     $this->assertDatabaseHas('teams', ['name' => 'Acme', 'slug' => 'acme-11']);
 });
 
-test('the kit routes to create, delete and leave a school no longer exist', function () {
+test('the kit routes to create, delete and leave a school no longer exist', function (): void {
     expect(Route::has('teams.store'))->toBeFalse();
     expect(Route::has('teams.destroy'))->toBeFalse();
     expect(Route::has('teams.leave'))->toBeFalse();
 });
-test('the team edit page can be rendered', function () {
+test('the team edit page can be rendered', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -56,7 +56,7 @@ test('the team edit page can be rendered', function () {
         );
 });
 
-test('teams can be updated by admins', function () {
+test('teams can be updated by admins', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create(['name' => 'Original Name']);
 
@@ -69,7 +69,7 @@ test('teams can be updated by admins', function () {
     $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => 'Updated Name']);
 });
 
-test('team slug does not change when the name is updated', function () {
+test('team slug does not change when the name is updated', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create(['name' => 'Original Name', 'slug' => 'original-name']);
 
@@ -85,7 +85,7 @@ test('team slug does not change when the name is updated', function () {
     ]);
 });
 
-test('teams cannot be updated by teachers', function () {
+test('teams cannot be updated by teachers', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -98,7 +98,7 @@ test('teams cannot be updated by teachers', function () {
         ->assertForbidden();
 });
 
-test('users can switch teams', function () {
+test('users can switch teams', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -111,7 +111,7 @@ test('users can switch teams', function () {
     expect($user->fresh()->current_team_id)->toBe($team->id);
 });
 
-test('users cannot switch to team they dont belong to', function () {
+test('users cannot switch to team they dont belong to', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -120,7 +120,7 @@ test('users cannot switch to team they dont belong to', function () {
         ->assertForbidden();
 });
 
-test('the current team comes from the route and is not persisted', function () {
+test('the current team comes from the route and is not persisted', function (): void {
     $user = User::factory()->create();
     $firstSchool = Team::factory()->create();
     $secondSchool = Team::factory()->create();
@@ -140,7 +140,7 @@ test('the current team comes from the route and is not persisted', function () {
     expect($user->fresh()->current_team_id)->toBe($firstSchool->id);
 });
 
-test('users cannot open the dashboard of a team they dont belong to', function () {
+test('users cannot open the dashboard of a team they dont belong to', function (): void {
     $user = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -149,7 +149,7 @@ test('users cannot open the dashboard of a team they dont belong to', function (
         ->assertForbidden();
 });
 
-test('guests cannot access teams', function () {
+test('guests cannot access teams', function (): void {
     $this->get(route('teams.index'))
         ->assertRedirect(route('login'));
 });

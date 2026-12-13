@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('grade_levels', function (Blueprint $table) {
+        Schema::create('grade_levels', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->unique();
             // Follows the school year number, so earlier years can be added later without renumbering.

@@ -11,7 +11,7 @@ function memberRole(Team $team, User $user): string
     return $team->members()->where('user_id', $user->id)->first()->pivot->role->value;
 }
 
-test('team member roles can be updated by admins', function () {
+test('team member roles can be updated by admins', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -26,7 +26,7 @@ test('team member roles can be updated by admins', function () {
     expect(memberRole($team, $teacher))->toBe(TeamRole::Admin->value);
 });
 
-test('team member roles cannot be updated by teachers', function () {
+test('team member roles cannot be updated by teachers', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $otherTeacher = User::factory()->create();
@@ -41,7 +41,7 @@ test('team member roles cannot be updated by teachers', function () {
         ->assertForbidden();
 });
 
-test('team members can be removed by admins', function () {
+test('team members can be removed by admins', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -56,7 +56,7 @@ test('team members can be removed by admins', function () {
     expect($teacher->fresh()->belongsToTeam($team))->toBeFalse();
 });
 
-test('team members cannot be removed by teachers', function () {
+test('team members cannot be removed by teachers', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $otherTeacher = User::factory()->create();
@@ -71,7 +71,7 @@ test('team members cannot be removed by teachers', function () {
         ->assertForbidden();
 });
 
-test('an admin can be removed when another admin remains', function () {
+test('an admin can be removed when another admin remains', function (): void {
     $admin = User::factory()->create();
     $otherAdmin = User::factory()->create();
     $team = Team::factory()->create();
@@ -86,7 +86,7 @@ test('an admin can be removed when another admin remains', function () {
     expect($otherAdmin->fresh()->belongsToTeam($team))->toBeFalse();
 });
 
-test('the last admin cannot be removed', function () {
+test('the last admin cannot be removed', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -101,7 +101,7 @@ test('the last admin cannot be removed', function () {
     expect($admin->fresh()->belongsToTeam($team))->toBeTrue();
 });
 
-test('the last admin cannot be demoted', function () {
+test('the last admin cannot be demoted', function (): void {
     $admin = User::factory()->create();
     $team = Team::factory()->create();
 
@@ -114,7 +114,7 @@ test('the last admin cannot be demoted', function () {
     expect(memberRole($team, $admin))->toBe(TeamRole::Admin->value);
 });
 
-test('team member role cannot be set to an unknown role', function () {
+test('team member role cannot be set to an unknown role', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $team = Team::factory()->create();
@@ -129,7 +129,7 @@ test('team member role cannot be set to an unknown role', function () {
     expect(memberRole($team, $teacher))->toBe(TeamRole::Teacher->value);
 });
 
-test('removed member current team falls back to another team', function () {
+test('removed member current team falls back to another team', function (): void {
     $admin = User::factory()->create();
     $teacher = User::factory()->create();
     $remainingTeam = $teacher->currentTeam;

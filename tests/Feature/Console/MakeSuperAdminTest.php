@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\Membership;
 use App\Models\User;
 
-test('an existing user without a school can be promoted', function () {
+test('an existing user without a school can be promoted', function (): void {
     $user = User::factory()->create(['email' => 'root@example.com']);
     Membership::query()->where('user_id', $user->id)->delete();
 
@@ -15,7 +15,7 @@ test('an existing user without a school can be promoted', function () {
     expect($user->fresh()->is_super_admin)->toBeTrue();
 });
 
-test('a user who belongs to a school cannot be promoted', function () {
+test('a user who belongs to a school cannot be promoted', function (): void {
     $user = User::factory()->create(['email' => 'root@example.com']);
 
     $this->artisan('app:make-super-admin', ['email' => 'root@example.com'])
@@ -24,7 +24,7 @@ test('a user who belongs to a school cannot be promoted', function () {
     expect($user->fresh()->is_super_admin)->toBeFalse();
 });
 
-test('a new super admin can be created', function () {
+test('a new super admin can be created', function (): void {
     $this->artisan('app:make-super-admin', ['email' => 'Root@Example.com'])
         ->expectsQuestion('Name', 'Ana Admin')
         ->expectsQuestion('Password', 'Str0ng-Passw0rd!2026')
@@ -37,7 +37,7 @@ test('a new super admin can be created', function () {
     expect($user->teams()->exists())->toBeFalse();
 });
 
-test('a weak password is rejected', function () {
+test('a weak password is rejected', function (): void {
     $this->artisan('app:make-super-admin', ['email' => 'root@example.com'])
         ->expectsQuestion('Name', 'Ana Admin')
         ->expectsQuestion('Password', '123')

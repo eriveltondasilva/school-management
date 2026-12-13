@@ -47,7 +47,7 @@ final class UserFactory extends Factory
      */
     public function configure(): static
     {
-        return $this->afterCreating(function ($user) {
+        return $this->afterCreating(function ($user): void {
             // A super admin lives outside any school.
             if ($user->is_super_admin) {
                 return;

@@ -10,12 +10,12 @@ use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('guests are redirected to login from the schools page', function () {
+test('guests are redirected to login from the schools page', function (): void {
     $this->get(route('admin.schools.index'))
         ->assertRedirect(route('login'));
 });
 
-test('regular users cannot open the schools page', function () {
+test('regular users cannot open the schools page', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -23,7 +23,7 @@ test('regular users cannot open the schools page', function () {
         ->assertForbidden();
 });
 
-test('super admins can list schools', function () {
+test('super admins can list schools', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
     Team::factory()->count(2)->create();
 
@@ -36,7 +36,7 @@ test('super admins can list schools', function () {
         );
 });
 
-test('super admins can create a school and invite the first admin', function () {
+test('super admins can create a school and invite the first admin', function (): void {
     Notification::fake();
 
     $superAdmin = User::factory()->superAdmin()->create();
@@ -63,7 +63,7 @@ test('super admins can create a school and invite the first admin', function () 
     );
 });
 
-test('the schools page shows the pending admin invitation', function () {
+test('the schools page shows the pending admin invitation', function (): void {
     Notification::fake();
 
     $superAdmin = User::factory()->superAdmin()->create();
@@ -82,7 +82,7 @@ test('the schools page shows the pending admin invitation', function () {
         );
 });
 
-test('creating a school requires a name and a valid e-mail', function () {
+test('creating a school requires a name and a valid e-mail', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
 
     $this->actingAs($superAdmin)
@@ -92,7 +92,7 @@ test('creating a school requires a name and a valid e-mail', function () {
     expect(Team::count())->toBe(0);
 });
 
-test('regular users cannot create schools', function () {
+test('regular users cannot create schools', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -105,7 +105,7 @@ test('regular users cannot create schools', function () {
     $this->assertDatabaseMissing('teams', ['name' => 'Escola Modelo']);
 });
 
-test('super admins can resend an expired invitation with a new link', function () {
+test('super admins can resend an expired invitation with a new link', function (): void {
     Notification::fake();
 
     $superAdmin = User::factory()->superAdmin()->create();
@@ -131,7 +131,7 @@ test('super admins can resend an expired invitation with a new link', function (
     Notification::assertSentOnDemand(TeamInvitationNotification::class);
 });
 
-test('an accepted invitation cannot be resent', function () {
+test('an accepted invitation cannot be resent', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
     $team = Team::factory()->create();
     $invitation = TeamInvitation::factory()->create([
@@ -145,7 +145,7 @@ test('an accepted invitation cannot be resent', function () {
         ->assertNotFound();
 });
 
-test('an invitation cannot be resent through another school', function () {
+test('an invitation cannot be resent through another school', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
     $team = Team::factory()->create();
     $otherTeam = Team::factory()->create();
@@ -159,7 +159,7 @@ test('an invitation cannot be resent through another school', function () {
         ->assertNotFound();
 });
 
-test('super admins are redirected to the schools page after login', function () {
+test('super admins are redirected to the schools page after login', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
 
     $this->post(route('login.store'), [

@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('grading_scheme_concepts', function (Blueprint $table) {
+        Schema::create('grading_scheme_concepts', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('team_id')->constrained()->restrictOnDelete();
             $table->unsignedBigInteger('grading_scheme_id');

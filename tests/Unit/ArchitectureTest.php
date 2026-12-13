@@ -17,34 +17,34 @@ $modelsOutsideTeamScope = [
     'App\Models\GradeLevel',
 ];
 
-arch('todo model escolar usa BelongsToTeam', function () use ($modelsOutsideTeamScope) {
+arch('todo model escolar usa BelongsToTeam', function () use ($modelsOutsideTeamScope): void {
     expect('App\Models')
         ->toUseTrait(BelongsToTeam::class)
         ->ignoring($modelsOutsideTeamScope);
 });
 
-arch('actions não dependem da camada HTTP', function () {
+arch('actions não dependem da camada HTTP', function (): void {
     expect('App\Actions')
         ->not->toUse([Request::class, 'App\Http'])
         ->ignoring('App\Actions\Fortify');
 });
 
-arch('models não dependem de actions nem da camada HTTP', function () {
+arch('models não dependem de actions nem da camada HTTP', function (): void {
     expect('App\Models')
         ->not->toUse(['App\Actions', 'App\Http']);
 });
 
-arch('enums são backed por string', function () {
+arch('enums são backed por string', function (): void {
     expect('App\Enums')->toBeStringBackedEnums();
 });
 
-arch('nomes de classes seguem o sufixo da camada', function () {
+arch('nomes de classes seguem o sufixo da camada', function (): void {
     expect('App\Http\Controllers')->toHaveSuffix('Controller');
     expect('App\Http\Requests')->toHaveSuffix('Request');
     expect('App\Policies')->toHaveSuffix('Policy');
 });
 
-arch('sem código de depuração, eval ou env() fora de config', function () {
+arch('sem código de depuração, eval ou env() fora de config', function (): void {
     expect(['dd', 'dump', 'ray', 'var_dump', 'print_r', 'eval', 'die', 'exit', 'env'])
         ->not->toBeUsed();
 });

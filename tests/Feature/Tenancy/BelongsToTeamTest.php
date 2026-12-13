@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Support\CurrentTeam;
 use Illuminate\Support\Facades\Route;
 
-test('records are filled with the current team on creation', function () {
+test('records are filled with the current team on creation', function (): void {
     $team = Team::factory()->create();
     app(CurrentTeam::class)->set($team);
 
@@ -20,16 +20,16 @@ test('records are filled with the current team on creation', function () {
     expect($signatory->team_id)->toBe($team->id);
 });
 
-test('creating a record without a current team throws', function () {
+test('creating a record without a current team throws', function (): void {
     expect(fn () => SchoolSignatory::create(['position' => 'Diretor(a)', 'name' => 'Maria Silva']))
         ->toThrow(MissingCurrentTeamException::class);
 });
 
-test('querying without a current team throws', function () {
+test('querying without a current team throws', function (): void {
     expect(fn () => SchoolSignatory::count())->toThrow(MissingCurrentTeamException::class);
 });
 
-test('queries only see the records of the current team', function () {
+test('queries only see the records of the current team', function (): void {
     $firstSchool = Team::factory()->create();
     $secondSchool = Team::factory()->create();
 
@@ -45,7 +45,7 @@ test('queries only see the records of the current team', function () {
     expect(SchoolSignatory::pluck('name')->all())->toBe(['Bruno']);
 });
 
-test('a record of another school cannot be found by id', function () {
+test('a record of another school cannot be found by id', function (): void {
     $firstSchool = Team::factory()->create();
     $secondSchool = Team::factory()->create();
 
@@ -56,7 +56,7 @@ test('a record of another school cannot be found by id', function () {
     expect(SchoolSignatory::find($foreign->id))->toBeNull();
 });
 
-test('running as a team restores the previous one afterwards', function () {
+test('running as a team restores the previous one afterwards', function (): void {
     $firstSchool = Team::factory()->create();
     $secondSchool = Team::factory()->create();
     $current = app(CurrentTeam::class);
@@ -69,7 +69,7 @@ test('running as a team restores the previous one afterwards', function () {
     expect($current->id())->toBe($firstSchool->id);
 });
 
-test('the team membership middleware sets the current team', function () {
+test('the team membership middleware sets the current team', function (): void {
     Route::middleware(['web', 'auth', EnsureTeamMembership::class])
         ->get('{current_team}/tenancy-probe', fn () => response()->json([
             'team_id' => app(CurrentTeam::class)->id(),
