@@ -31,7 +31,7 @@ Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on upd
 | created_at | timestamp(0) with time zone | yes |  |  |
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
-Indexes: academic_years_team_id_year_unique (team_id, year) UNIQUE
+Indexes: academic_years_team_id_id_unique (team_id, id) UNIQUE; academic_years_team_id_year_unique (team_id, year) UNIQUE
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 
@@ -42,7 +42,7 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 | id | bigint | no | nextval('calendar_events_id_seq'::regclass) | PK |
 | team_id | bigint | no |  | FK |
 | academic_year_id | bigint | no |  | FK |
-| classroom_id | bigint | yes |  |  |
+| classroom_id | bigint | yes |  | FK |
 | title | character varying(150) | no |  |  |
 | type | character varying(20) | no |  |  |
 | start_date | date | no |  |  |
@@ -55,7 +55,62 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 
 Indexes: calendar_events_academic_year_id_index (academic_year_id); calendar_events_classroom_id_index (classroom_id); calendar_events_created_by_index (created_by); calendar_events_team_id_academic_year_id_start_date_index (team_id, academic_year_id, start_date)
 
-Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
+
+## classroom_subjects
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('classroom_subjects_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| counts_for_approval | boolean | no | true |  |
+| annual_hours | smallint | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: classroom_subjects_team_id_classroom_id_subject_id_unique (team_id, classroom_id, subject_id) UNIQUE; classroom_subjects_team_id_subject_id_index (team_id, subject_id)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id -> classrooms.team_id, id (on delete: restrict, on update: no action); team_id, subject_id -> subjects.team_id, id (on delete: restrict, on update: no action)
+
+## classrooms
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('classrooms_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| academic_year_id | bigint | no |  | FK |
+| grade_level_id | bigint | no |  | FK |
+| name | character varying(60) | no |  |  |
+| shift | character varying(20) | no |  |  |
+| grading_scheme_id | bigint | no |  | FK |
+| attendance_mode | character varying(20) | no |  |  |
+| homeroom_teacher_id | bigint | yes |  | FK |
+| closed_at | timestamp(0) with time zone | yes |  |  |
+| closed_by | bigint | yes |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: classrooms_closed_by_index (closed_by); classrooms_grade_level_id_index (grade_level_id); classrooms_team_id_academic_year_id_id_unique (team_id, academic_year_id, id) UNIQUE; classrooms_team_id_academic_year_id_name_unique (team_id, academic_year_id, name) UNIQUE; classrooms_team_id_grading_scheme_id_index (team_id, grading_scheme_id); classrooms_team_id_homeroom_teacher_id_index (team_id, homeroom_teacher_id); classrooms_team_id_id_unique (team_id, id) UNIQUE
+
+Foreign keys: closed_by -> users.id (on delete: restrict, on update: no action); grade_level_id -> grade_levels.id (on delete: restrict, on update: no action); homeroom_teacher_id -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, grading_scheme_id -> grading_schemes.team_id, id (on delete: restrict, on update: no action)
+
+## grade_level_subjects
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('grade_level_subjects_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| grade_level_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| annual_hours | smallint | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: grade_level_subjects_grade_level_id_index (grade_level_id); grade_level_subjects_team_id_grade_level_id_subject_id_unique (team_id, grade_level_id, subject_id) UNIQUE; grade_level_subjects_team_id_subject_id_index (team_id, subject_id)
+
+Foreign keys: grade_level_id -> grade_levels.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, subject_id -> subjects.team_id, id (on delete: restrict, on update: no action)
 
 ## grade_levels
 
@@ -138,7 +193,7 @@ Foreign keys: user_id -> users.id (on delete: cascade, on update: no action)
 | id | bigint | no | nextval('school_days_id_seq'::regclass) | PK |
 | team_id | bigint | no |  | FK |
 | academic_year_id | bigint | no |  | FK |
-| classroom_id | bigint | yes |  |  |
+| classroom_id | bigint | yes |  | FK |
 | calendar_event_id | bigint | yes |  | FK |
 | date | date | no |  |  |
 | is_instructional | boolean | no |  |  |
@@ -149,7 +204,7 @@ Foreign keys: user_id -> users.id (on delete: cascade, on update: no action)
 
 Indexes: school_days_academic_year_id_index (academic_year_id); school_days_calendar_event_id_index (calendar_event_id); school_days_classroom_date_unique (classroom_id, date) UNIQUE; school_days_school_date_unique (team_id, academic_year_id, date) UNIQUE
 
-Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); calendar_event_id -> calendar_events.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); calendar_event_id -> calendar_events.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
 
 ## school_signatories
 
@@ -181,9 +236,25 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 | created_at | timestamp(0) with time zone | yes |  |  |
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
-Indexes: subjects_team_id_name_unique (team_id, name) UNIQUE
+Indexes: subjects_team_id_id_unique (team_id, id) UNIQUE; subjects_team_id_name_unique (team_id, name) UNIQUE
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## teaching_assignments
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('teaching_assignments_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| user_id | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: teaching_assignments_team_id_classroom_id_subject_id_unique (team_id, classroom_id, subject_id) UNIQUE; teaching_assignments_team_id_user_id_index (team_id, user_id); teaching_assignments_user_id_index (user_id)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id, subject_id -> classroom_subjects.team_id, classroom_id, subject_id (on delete: restrict, on update: no action); user_id -> users.id (on delete: restrict, on update: no action)
 
 ## team_invitations
 

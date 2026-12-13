@@ -27,6 +27,7 @@ Table academic_years {
   updated_at "timestamp(0) with time zone"
 
   indexes {
+    (team_id, id) [unique]
     (team_id, year) [unique]
   }
 }
@@ -51,6 +52,64 @@ Table calendar_events {
     classroom_id
     created_by
     (team_id, academic_year_id, start_date)
+  }
+}
+
+Table classroom_subjects {
+  id bigint [pk, default: `nextval('classroom_subjects_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  subject_id bigint [not null]
+  counts_for_approval boolean [not null, default: true]
+  annual_hours smallint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, classroom_id, subject_id) [unique]
+    (team_id, subject_id)
+  }
+}
+
+Table classrooms {
+  id bigint [pk, default: `nextval('classrooms_id_seq'::regclass)`]
+  team_id bigint [not null]
+  academic_year_id bigint [not null]
+  grade_level_id bigint [not null]
+  name "character varying(60)" [not null]
+  shift "character varying(20)" [not null]
+  grading_scheme_id bigint [not null]
+  attendance_mode "character varying(20)" [not null]
+  homeroom_teacher_id bigint
+  closed_at "timestamp(0) with time zone"
+  closed_by bigint
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    closed_by
+    grade_level_id
+    (team_id, academic_year_id, id) [unique]
+    (team_id, academic_year_id, name) [unique]
+    (team_id, grading_scheme_id)
+    (team_id, homeroom_teacher_id)
+    (team_id, id) [unique]
+  }
+}
+
+Table grade_level_subjects {
+  id bigint [pk, default: `nextval('grade_level_subjects_id_seq'::regclass)`]
+  team_id bigint [not null]
+  grade_level_id bigint [not null]
+  subject_id bigint [not null]
+  annual_hours smallint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    grade_level_id
+    (team_id, grade_level_id, subject_id) [unique]
+    (team_id, subject_id)
   }
 }
 
@@ -174,7 +233,24 @@ Table subjects {
   updated_at "timestamp(0) with time zone"
 
   indexes {
+    (team_id, id) [unique]
     (team_id, name) [unique]
+  }
+}
+
+Table teaching_assignments {
+  id bigint [pk, default: `nextval('teaching_assignments_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  subject_id bigint [not null]
+  user_id bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, classroom_id, subject_id) [unique]
+    (team_id, user_id)
+    user_id
   }
 }
 
@@ -271,6 +347,32 @@ Ref: calendar_events.created_by > users.id
 
 Ref: calendar_events.team_id > teams.id
 
+Ref: calendar_events.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
+
+Ref: classroom_subjects.team_id > teams.id
+
+Ref: classroom_subjects.(team_id, classroom_id) > classrooms.(team_id, id)
+
+Ref: classroom_subjects.(team_id, subject_id) > subjects.(team_id, id)
+
+Ref: classrooms.closed_by > users.id
+
+Ref: classrooms.grade_level_id > grade_levels.id
+
+Ref: classrooms.homeroom_teacher_id > users.id
+
+Ref: classrooms.team_id > teams.id
+
+Ref: classrooms.(team_id, academic_year_id) > academic_years.(team_id, id)
+
+Ref: classrooms.(team_id, grading_scheme_id) > grading_schemes.(team_id, id)
+
+Ref: grade_level_subjects.grade_level_id > grade_levels.id
+
+Ref: grade_level_subjects.team_id > teams.id
+
+Ref: grade_level_subjects.(team_id, subject_id) > subjects.(team_id, id)
+
 Ref: grading_scheme_concepts.team_id > teams.id
 
 Ref: grading_scheme_concepts.(team_id, grading_scheme_id) > grading_schemes.(team_id, id)
@@ -285,9 +387,17 @@ Ref: school_days.calendar_event_id > calendar_events.id
 
 Ref: school_days.team_id > teams.id
 
+Ref: school_days.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
+
 Ref: school_signatories.team_id > teams.id
 
 Ref: subjects.team_id > teams.id
+
+Ref: teaching_assignments.team_id > teams.id
+
+Ref: teaching_assignments.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
+
+Ref: teaching_assignments.user_id > users.id
 
 Ref: team_invitations.invited_by > users.id
 
