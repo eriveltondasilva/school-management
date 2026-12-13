@@ -19,6 +19,7 @@
     - `effect`: `none` (só exibição, nunca toca o denominador), `non_instructional` (derruba o dia letivo) ou `instructional` (sábado letivo, reposição).
     - CHECKs: `end_date >= start_date`; `follows_weekday` só quando `effect = instructional`, e então `start_date = end_date`. Datas dentro do ano letivo (Action). Índice `(team_id, academic_year_id, start_date)`.
     - `classroom_id` nulo = escola toda; preenchido = só aquela turma, com precedência sobre o evento da escola.
+    - FK composta `(team_id, academic_year_id, classroom_id)` para `classrooms`, em `calendar_events` e `school_days`: a turma é da mesma escola e do mesmo ano.
     - Na mesma data e escopo, não pode haver `instructional` junto com `non_instructional` (Action).
 - `school_days` é **derivado** de `calendar_events` e materializado (denominador e pendência viram `COUNT` indexado, e o histórico não muda em silêncio). Ninguém escreve nele fora da Action `SyncSchoolDays`. Colunas: team, academic_year, `classroom_id` nullable, `calendar_event_id` nullable (origem), date, `is_instructional`, description, follows_weekday.
     - Nulo em `classroom_id` = escola toda; a exceção por turma (excursão, obra) é uma linha com `classroom_id`.
@@ -39,15 +40,18 @@
 
 - `grade_levels` global (seed 4º ao 9º): name, position, stage (`early` = 4º e 5º | `final` = 6º ao 9º). `stage` define o padrão de `attendance_mode`. A `position` segue o número do ano (4 a 9). O seed está na própria migration.
 - `subjects` (team, name, `is_active`, `counts_for_approval` padrão true, `curriculum_part`: base_nacional | diversificada). Unique `(team_id, name)`. `counts_for_approval = false` recebe nota e sai no boletim, mas não bloqueia aprovação.
-- `grade_level_subjects` (team, grade_level, subject, `annual_hours` em hora-relógio) é o modelo da série.
+- `grade_level_subjects` (team, grade_level, subject, `annual_hours` em horas-relógio inteiras, CHECK `> 0`) é o modelo da série.
 - Ao criar a turma, o modelo é copiado para `classroom_subjects` (inclui `counts_for_approval` e `annual_hours`). Mudar o modelo da série não afeta turmas existentes (a UI avisa).
 - A turma pode ganhar disciplina depois. Remover é bloqueado se houver avaliação ou atribuição.
 
 ## Professores e turmas
 
 - `classrooms` (team, academic_year, grade_level, name, shift, grading_scheme_id, attendance_mode, homeroom_teacher_id, closed_at, closed_by). Unique `(team_id, academic_year_id, name)`.
+- `shift`: `morning` | `afternoon` | `evening` | `full_time`.
+- CHECK: `closed_at` e `closed_by` preenchidos juntos ou nenhum.
+- Ano letivo e esquema de avaliação referenciados por FK composta com `team_id`.
 - `homeroom_teacher_id` (nullable) é o regente. CHECK: `attendance_mode <> 'daily' OR homeroom_teacher_id IS NOT NULL`.
-- `teaching_assignments` (classroom, subject, user). Unique `(classroom_id, subject_id)` (um professor por disciplina na turma). FK composta para `classroom_subjects`.
+- `teaching_assignments` (classroom, subject, user). Unique `(team_id, classroom_id, subject_id)` (um professor por disciplina na turma). FK composta `(team_id, classroom_id, subject_id)` para `classroom_subjects`.
 - Acesso à turma: regente OU atribuição nela, ou substituto de uma aula (`lesson_exceptions`) na data dela.
 - Responsável por disciplina: atribuição; senão regente; senão "sem professor", visível no painel de pendências. Nos anos iniciais o regente atende tudo; nos finais a atribuição é obrigatória.
 - Trava: `grading_scheme_id` não muda com notas lançadas; `attendance_mode` não muda depois da primeira chamada.
@@ -61,7 +65,7 @@
 
 - `enrollments`: student, classroom, `academic_year_id` (denormalizado), status (active | transferred | dropped | changed_classroom), enrolled_on, left_on, outcome, calculated_outcome, failure_reason, outcome_override_*, final_attendance_percentage, imported_attendance_present/total, `origin_school_name`, soft deletes.
 - Não é apagada: encerra-se por status. `transferred` = saída da escola.
-- Índice único parcial `(student_id, academic_year_id) WHERE status = 'active' AND deleted_at IS NULL`. FK composta `(classroom_id, academic_year_id)` trava a coluna denormalizada.
+- Índice único parcial `(student_id, academic_year_id) WHERE status = 'active' AND deleted_at IS NULL`. FK composta `(team_id, academic_year_id, classroom_id)` trava a coluna denormalizada.
 - CHECKs: `left_on >= enrolled_on`; `outcome`, `calculated_outcome` e `failure_reason` nulos quando o status não for `active`.
 - Índices: `(classroom_id, status)` e `(student_id, academic_year_id)`.
 - Nota só em avaliações dentro do período de matrícula; frequência calculada nesse intervalo; quem saiu não aparece em novas chamadas e lançamentos.
