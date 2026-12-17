@@ -30,6 +30,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
+        // TODO: Enable strict mode when Laravel supports it in production.
         // Model::shouldBeStrict(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(app()->isProduction());
