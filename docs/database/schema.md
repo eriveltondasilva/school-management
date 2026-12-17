@@ -17,7 +17,7 @@
 
 Indexes: academic_periods_academic_year_id_position_unique (academic_year_id, position) UNIQUE; academic_periods_no_overlap (academic_year_id, daterange(start_date, end_date, '[]'::text)); academic_periods_team_id_academic_year_id_index (team_id, academic_year_id)
 
-Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action)
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action)
 
 ## academic_years
 
@@ -53,9 +53,9 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 | created_at | timestamp(0) with time zone | yes |  |  |
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
-Indexes: calendar_events_academic_year_id_index (academic_year_id); calendar_events_classroom_id_index (classroom_id); calendar_events_created_by_index (created_by); calendar_events_team_id_academic_year_id_start_date_index (team_id, academic_year_id, start_date)
+Indexes: calendar_events_classroom_id_index (classroom_id); calendar_events_created_by_index (created_by); calendar_events_team_id_academic_year_id_start_date_index (team_id, academic_year_id, start_date)
 
-Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
+Foreign keys: created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
 
 ## classroom_subjects
 
@@ -178,9 +178,9 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 | name | character varying(255) | no |  |  |
 | credential_id | character varying(255) | no |  |  |
 | credential | json | no |  |  |
-| last_used_at | timestamp(0) without time zone | yes |  |  |
-| created_at | timestamp(0) without time zone | yes |  |  |
-| updated_at | timestamp(0) without time zone | yes |  |  |
+| last_used_at | timestamp(0) with time zone | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
 
 Indexes: passkeys_credential_id_unique (credential_id) UNIQUE; passkeys_user_id_index (user_id)
 
@@ -202,9 +202,9 @@ Foreign keys: user_id -> users.id (on delete: cascade, on update: no action)
 | created_at | timestamp(0) with time zone | yes |  |  |
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
-Indexes: school_days_academic_year_id_index (academic_year_id); school_days_calendar_event_id_index (calendar_event_id); school_days_classroom_date_unique (classroom_id, date) UNIQUE; school_days_school_date_unique (team_id, academic_year_id, date) UNIQUE
+Indexes: school_days_calendar_event_id_index (calendar_event_id); school_days_classroom_date_unique (classroom_id, date) UNIQUE; school_days_school_date_unique (team_id, academic_year_id, date) UNIQUE; school_days_team_id_academic_year_id_classroom_id_index (team_id, academic_year_id, classroom_id)
 
-Foreign keys: academic_year_id -> academic_years.id (on delete: restrict, on update: no action); calendar_event_id -> calendar_events.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
+Foreign keys: calendar_event_id -> calendar_events.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
 
 ## school_signatories
 
@@ -323,7 +323,7 @@ Indexes: teams_inep_code_unique (inep_code) UNIQUE; teams_slug_unique (slug) UNI
 | id | bigint | no | nextval('users_id_seq'::regclass) | PK |
 | name | character varying(255) | no |  |  |
 | email | character varying(255) | no |  |  |
-| email_verified_at | timestamp(0) without time zone | yes |  |  |
+| email_verified_at | timestamp(0) with time zone | yes |  |  |
 | password | character varying(255) | no |  |  |
 | is_super_admin | boolean | no | false |  |
 | remember_token | character varying(100) | yes |  |  |
@@ -331,9 +331,9 @@ Indexes: teams_inep_code_unique (inep_code) UNIQUE; teams_slug_unique (slug) UNI
 | updated_at | timestamp(0) with time zone | yes |  |  |
 | two_factor_secret | text | yes |  |  |
 | two_factor_recovery_codes | text | yes |  |  |
-| two_factor_confirmed_at | timestamp(0) without time zone | yes |  |  |
+| two_factor_confirmed_at | timestamp(0) with time zone | yes |  |  |
 | current_team_id | bigint | yes |  | FK |
 
-Indexes: users_email_unique (email) UNIQUE
+Indexes: users_current_team_id_index (current_team_id); users_email_unique (email) UNIQUE
 
 Foreign keys: current_team_id -> teams.id (on delete: set null, on update: no action)

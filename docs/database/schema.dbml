@@ -48,7 +48,6 @@ Table calendar_events {
   updated_at "timestamp(0) with time zone"
 
   indexes {
-    academic_year_id
     classroom_id
     created_by
     (team_id, academic_year_id, start_date)
@@ -176,9 +175,9 @@ Table passkeys {
   name "character varying(255)" [not null]
   credential_id "character varying(255)" [not null]
   credential json [not null]
-  last_used_at "timestamp(0) without time zone"
-  created_at "timestamp(0) without time zone"
-  updated_at "timestamp(0) without time zone"
+  last_used_at "timestamp(0) with time zone"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
 
   indexes {
     credential_id [unique]
@@ -200,10 +199,10 @@ Table school_days {
   updated_at "timestamp(0) with time zone"
 
   indexes {
-    academic_year_id
     calendar_event_id
     (classroom_id, date) [unique]
     (team_id, academic_year_id, date) [unique]
+    (team_id, academic_year_id, classroom_id)
   }
 }
 
@@ -319,7 +318,7 @@ Table users {
   id bigint [pk, default: `nextval('users_id_seq'::regclass)`]
   name "character varying(255)" [not null]
   email "character varying(255)" [not null]
-  email_verified_at "timestamp(0) without time zone"
+  email_verified_at "timestamp(0) with time zone"
   password "character varying(255)" [not null]
   is_super_admin boolean [not null, default: false]
   remember_token "character varying(100)"
@@ -327,25 +326,26 @@ Table users {
   updated_at "timestamp(0) with time zone"
   two_factor_secret text
   two_factor_recovery_codes text
-  two_factor_confirmed_at "timestamp(0) without time zone"
+  two_factor_confirmed_at "timestamp(0) with time zone"
   current_team_id bigint
 
   indexes {
+    current_team_id
     email [unique]
   }
 }
 
-Ref: academic_periods.academic_year_id > academic_years.id
-
 Ref: academic_periods.team_id > teams.id
 
-Ref: academic_years.team_id > teams.id
+Ref: academic_periods.(team_id, academic_year_id) > academic_years.(team_id, id)
 
-Ref: calendar_events.academic_year_id > academic_years.id
+Ref: academic_years.team_id > teams.id
 
 Ref: calendar_events.created_by > users.id
 
 Ref: calendar_events.team_id > teams.id
+
+Ref: calendar_events.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: calendar_events.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
 
@@ -381,11 +381,11 @@ Ref: grading_schemes.team_id > teams.id
 
 Ref: passkeys.user_id > users.id
 
-Ref: school_days.academic_year_id > academic_years.id
-
 Ref: school_days.calendar_event_id > calendar_events.id
 
 Ref: school_days.team_id > teams.id
+
+Ref: school_days.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: school_days.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
 
