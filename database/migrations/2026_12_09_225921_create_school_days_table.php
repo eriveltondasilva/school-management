@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('school_days', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('team_id')->constrained()->restrictOnDelete();
-            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
-            // A FK entra na etapa 5, quando a tabela classrooms existir.
+            $table->unsignedBigInteger('academic_year_id');
+            // The foreign key is added once the classrooms table exists.
             $table->unsignedBigInteger('classroom_id')->nullable();
             $table->foreignId('calendar_event_id')->nullable()->constrained()->restrictOnDelete();
             $table->date('date');
@@ -24,7 +24,13 @@ return new class extends Migration
             $table->unsignedSmallInteger('follows_weekday')->nullable();
             $table->timestampsTz();
 
-            $table->index('academic_year_id');
+            $table->foreign(['team_id', 'academic_year_id'])
+                ->references(['team_id', 'id'])
+                ->on('academic_years')
+                ->restrictOnDelete();
+
+            // Covers the school, academic year and classroom foreign keys, for every row.
+            $table->index(['team_id', 'academic_year_id', 'classroom_id']);
             $table->index('calendar_event_id');
         });
 

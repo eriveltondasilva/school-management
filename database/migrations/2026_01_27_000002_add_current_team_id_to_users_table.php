@@ -19,6 +19,8 @@ return new class extends Migration
                 ->after('password')
                 ->constrained('teams')
                 ->nullOnDelete();
+
+            $table->index('current_team_id');
         });
     }
 

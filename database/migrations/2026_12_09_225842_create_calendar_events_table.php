@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('calendar_events', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('team_id')->constrained()->restrictOnDelete();
-            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
-            // A FK entra na etapa 5, quando a tabela classrooms existir.
+            $table->unsignedBigInteger('academic_year_id');
+            // The foreign key is added once the classrooms table exists.
             $table->unsignedBigInteger('classroom_id')->nullable();
             $table->string('title', 150);
             $table->string('type', 20);
@@ -26,8 +26,12 @@ return new class extends Migration
             $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
             $table->timestampsTz();
 
+            $table->foreign(['team_id', 'academic_year_id'])
+                ->references(['team_id', 'id'])
+                ->on('academic_years')
+                ->restrictOnDelete();
+
             $table->index(['team_id', 'academic_year_id', 'start_date']);
-            $table->index('academic_year_id');
             $table->index('classroom_id');
             $table->index('created_by');
         });

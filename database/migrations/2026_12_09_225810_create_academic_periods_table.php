@@ -14,13 +14,18 @@ return new class extends Migration
         Schema::create('academic_periods', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('team_id')->constrained()->restrictOnDelete();
-            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
+            $table->unsignedBigInteger('academic_year_id');
             $table->string('name', 60);
             $table->date('start_date');
             $table->date('end_date');
             $table->unsignedSmallInteger('position');
             $table->decimal('weight', 5, 2)->default(1);
             $table->timestampsTz();
+
+            $table->foreign(['team_id', 'academic_year_id'])
+                ->references(['team_id', 'id'])
+                ->on('academic_years')
+                ->restrictOnDelete();
 
             $table->unique(['academic_year_id', 'position']);
             $table->index(['team_id', 'academic_year_id']);
