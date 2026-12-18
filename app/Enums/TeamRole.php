@@ -40,7 +40,6 @@ enum TeamRole: string
         return match ($this) {
             self::Admin => [
                 TeamPermission::UpdateTeam,
-                TeamPermission::AddMember,
                 TeamPermission::UpdateMember,
                 TeamPermission::RemoveMember,
                 TeamPermission::CreateInvitation,

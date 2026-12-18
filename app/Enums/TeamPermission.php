@@ -8,7 +8,6 @@ enum TeamPermission: string
 {
     case UpdateTeam = 'team:update';
 
-    case AddMember = 'member:add';
     case UpdateMember = 'member:update';
     case RemoveMember = 'member:remove';
 

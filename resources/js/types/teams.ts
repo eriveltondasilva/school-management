@@ -42,7 +42,6 @@ export type DashboardInvitation = {
 
 export type TeamPermissions = {
   canUpdateTeam: boolean;
-  canAddMember: boolean;
   canUpdateMember: boolean;
   canRemoveMember: boolean;
   canCreateInvitation: boolean;
