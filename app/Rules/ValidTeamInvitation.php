@@ -30,6 +30,12 @@ final class ValidTeamInvitation implements ValidationRule
             return;
         }
 
+        if ($this->user->is_super_admin) {
+            $fail(__('A platform administrator cannot join a school.'));
+
+            return;
+        }
+
         if ($value->isAccepted()) {
             $fail(__('This invitation has already been accepted.'));
 
