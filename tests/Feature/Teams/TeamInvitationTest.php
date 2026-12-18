@@ -199,7 +199,7 @@ test('team invitations can be declined by the invited user', function (): void {
 
     $this->actingAs($invitedUser)
         ->delete(route('invitations.decline', $invitation))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('home.redirect'));
 
     $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
