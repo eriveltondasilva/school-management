@@ -26,7 +26,7 @@ export default function Login({ status, canResetPassword, teamInvitation }: Prop
     <>
       <Head title="Log in" />
 
-      {teamInvitation && <TeamInvitationAlert invitation={teamInvitation} action="Log in" />}
+      {teamInvitation && <TeamInvitationAlert invitation={teamInvitation} />}
 
       <PasskeyVerify />
 
