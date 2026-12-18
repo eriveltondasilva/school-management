@@ -6,9 +6,11 @@ namespace App\Http\Requests\Teams;
 
 use App\Enums\TeamRole;
 use App\Models\Team;
+use App\Rules\NotSuperAdminEmail;
 use App\Rules\UniqueTeamInvitation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class CreateTeamInvitationRequest extends FormRequest
@@ -25,8 +27,22 @@ final class CreateTeamInvitationRequest extends FormRequest
         abort_if(! $team instanceof Team, 404);
 
         return [
-            'email' => ['required', 'string', 'email', 'max:255', new UniqueTeamInvitation($team)],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                new NotSuperAdminEmail,
+                new UniqueTeamInvitation($team),
+            ],
             'role' => ['required', 'string', Rule::enum(TeamRole::class)],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => Str::lower(mb_trim($this->input('email')))]);
+        }
     }
 }

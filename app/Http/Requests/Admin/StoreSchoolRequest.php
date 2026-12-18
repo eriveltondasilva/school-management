@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\NotSuperAdminEmail;
+use App\Rules\TeamName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -16,8 +18,9 @@ final class StoreSchoolRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'admin_email' => ['required', 'string', 'email', 'max:255'],
+            // The slug is frozen on creation and becomes the first URL segment, so reserved names are refused.
+            'name' => ['required', 'string', 'max:255', new TeamName],
+            'admin_email' => ['required', 'string', 'email', 'max:255', new NotSuperAdminEmail],
         ];
     }
 
