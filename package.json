@@ -33,6 +33,7 @@
     "cn": "^0.5.2",
     "concurrently": "^10.1.0",
     "input-otp": "^1.5.0",
+    "laravel-precognition-react": "^2.2.0",
     "laravel-vite-plugin": "^3.2.1",
     "lucide-react": "^1.94.0",
     "next-themes": "^0.4.6",

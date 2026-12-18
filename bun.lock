@@ -16,6 +16,7 @@
         "cn": "^0.5.2",
         "concurrently": "^10.1.0",
         "input-otp": "^1.5.0",
+        "laravel-precognition-react": "^2.2.0",
         "laravel-vite-plugin": "^3.2.1",
         "lucide-react": "^1.94.0",
         "next-themes": "^0.4.6",
@@ -441,6 +442,8 @@
     "js-tokens": ["js-tokens@4.0.0", "", {}, "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="],
 
     "laravel-precognition": ["laravel-precognition@2.2.0", "", { "dependencies": { "es-toolkit": "^1.32.0" }, "peerDependencies": { "axios": "^1.4.0" }, "optionalPeers": ["axios"] }, "sha512-zI+JwXJOxugynl2XttbQjY9crBvRCEoqSon+Za7RTE9uia+IaltfVPZHDa9+htO7KGhOIaSK2PX3LTYI0h9e4g=="],
+
+    "laravel-precognition-react": ["laravel-precognition-react@2.2.0", "", { "dependencies": { "es-toolkit": "^1.32.0", "laravel-precognition": "2.2.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0" } }, "sha512-gsYeiIR+ACsbnkTZWVE7eMXKwLiJSghSwb1LBE61vh1pCyzQENNvtrc+67PypPFqWSC/aJsYehcETbALjcG8kg=="],
 
     "laravel-vite-plugin": ["laravel-vite-plugin@3.2.1", "", { "dependencies": { "picocolors": "^1.0.0", "tinyglobby": "^0.2.12", "vite-plugin-full-reload": "^1.1.0" }, "peerDependencies": { "fontaine": "^0.8.0 || ^1.0.0", "vite": "^8.0.0" }, "optionalPeers": ["fontaine"], "bin": { "clean-orphaned-assets": "bin/clean.js" } }, "sha512-VqWn6U4YC1zRYVDlR/hu7JHesXqwj+DsEBSlVAe7al1MlAE5aYslyuyYV7v47DCGLGKJZxfbaZnApsIHdYIBJA=="],
 
