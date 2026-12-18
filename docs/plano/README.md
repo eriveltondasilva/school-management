@@ -10,6 +10,7 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. **Tudo
 - `04-avaliacao-e-fechamento.md`: esquema de avaliação, notas, recuperação, fechamento, parecer.
 - `05-documentos-e-acesso.md`: boletim, histórico, rota pública.
 - `../notas-de-implementacao.md`: estado do projeto, ambiente, descobertas.
+- `../ideias-v1.md`: ideias candidatas, ainda fora do plano.
 
 ## Regras para a IA
 
