@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Teams;
 
+use App\Actions\Teams\RemoveMember;
+use App\Actions\Teams\UpdateMemberRole;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Teams\UpdateTeamMemberRequest;
@@ -18,22 +20,11 @@ final class TeamMemberController extends Controller
     /**
      * Update the specified team member's role.
      */
-    public function update(UpdateTeamMemberRequest $request, Team $team, User $user): RedirectResponse
+    public function update(UpdateTeamMemberRequest $request, Team $team, User $user, UpdateMemberRole $updateMemberRole): RedirectResponse
     {
         Gate::authorize('updateMember', $team);
 
-        $newRole = TeamRole::from($request->validated('role'));
-
-        abort_if(
-            $newRole !== TeamRole::Admin && $team->isLastAdmin($user),
-            403,
-            __('The last admin cannot be demoted.'),
-        );
-
-        $team->memberships()
-            ->where('user_id', $user->id)
-            ->firstOrFail()
-            ->update(['role' => $newRole]);
+        $updateMemberRole->handle($team, $user, TeamRole::from($request->validated('role')));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Member role updated.')]);
 
@@ -43,19 +34,11 @@ final class TeamMemberController extends Controller
     /**
      * Remove the specified team member.
      */
-    public function destroy(Team $team, User $user): RedirectResponse
+    public function destroy(Team $team, User $user, RemoveMember $removeMember): RedirectResponse
     {
         Gate::authorize('removeMember', $team);
 
-        abort_if($team->isLastAdmin($user), 403, __('The last admin cannot be removed.'));
-
-        $team->memberships()
-            ->where('user_id', $user->id)
-            ->delete();
-
-        if ($user->isCurrentTeam($team)) {
-            $user->update(['current_team_id' => $user->fallbackTeam()?->id]);
-        }
+        $removeMember->handle($team, $user);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Member removed.')]);
 
