@@ -5,11 +5,14 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\post;
+
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
+    $response = actingAs($user)
         ->get(route('profile.edit'));
 
     $response->assertOk();
@@ -18,8 +21,7 @@ test('profile page is displayed', function (): void {
 test('profile information can be updated', function (): void {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
+    $response = actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
@@ -39,8 +41,7 @@ test('profile information can be updated', function (): void {
 test('email is stored in lowercase so the user can still log in', function (): void {
     $user = User::factory()->create();
 
-    $this
-        ->actingAs($user)
+    actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
@@ -49,14 +50,14 @@ test('email is stored in lowercase so the user can still log in', function (): v
 
     expect($user->refresh()->email)->toBe('test@example.com');
 
-    $this->post(route('logout'));
+    post(route('logout'));
 
-    $this->post(route('login.store'), [
+    post(route('login.store'), [
         'email' => 'Test@Example.com',
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticatedAs($user);
+    assertAuthenticatedAs($user);
 });
 
 test('email must be unique regardless of case', function (): void {
@@ -64,8 +65,7 @@ test('email must be unique regardless of case', function (): void {
 
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
+    $response = actingAs($user)
         ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',
@@ -80,8 +80,7 @@ test('email must be unique regardless of case', function (): void {
 test('email verification status is unchanged when the email address is unchanged', function (): void {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
+    $response = actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => $user->email,

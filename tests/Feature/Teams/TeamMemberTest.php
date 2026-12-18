@@ -6,6 +6,8 @@ use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
 
+use function Pest\Laravel\actingAs;
+
 function memberRole(Team $team, User $user): string
 {
     return $team->members()->where('user_id', $user->id)->first()->pivot->role->value;
@@ -19,7 +21,7 @@ test('team member roles can be updated by admins', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->patch(route('teams.members.update', [$team, $teacher]), ['role' => TeamRole::Admin->value])
         ->assertRedirect(route('teams.edit', $team));
 
@@ -36,7 +38,7 @@ test('team member roles cannot be updated by teachers', function (): void {
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
     $team->members()->attach($otherTeacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($teacher)
+    actingAs($teacher)
         ->patch(route('teams.members.update', [$team, $otherTeacher]), ['role' => TeamRole::Admin->value])
         ->assertForbidden();
 });
@@ -49,7 +51,7 @@ test('team members can be removed by admins', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.members.destroy', [$team, $teacher]))
         ->assertRedirect(route('teams.edit', $team));
 
@@ -66,7 +68,7 @@ test('team members cannot be removed by teachers', function (): void {
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
     $team->members()->attach($otherTeacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($teacher)
+    actingAs($teacher)
         ->delete(route('teams.members.destroy', [$team, $otherTeacher]))
         ->assertForbidden();
 });
@@ -79,7 +81,7 @@ test('an admin can be removed when another admin remains', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($otherAdmin, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.members.destroy', [$team, $otherAdmin]))
         ->assertRedirect(route('teams.edit', $team));
 
@@ -94,7 +96,7 @@ test('the last admin cannot be removed', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.members.destroy', [$team, $admin]))
         ->assertForbidden();
 
@@ -107,7 +109,7 @@ test('the last admin cannot be demoted', function (): void {
 
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->patch(route('teams.members.update', [$team, $admin]), ['role' => TeamRole::Teacher->value])
         ->assertForbidden();
 
@@ -122,7 +124,7 @@ test('team member role cannot be set to an unknown role', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->patch(route('teams.members.update', [$team, $teacher]), ['role' => 'owner'])
         ->assertSessionHasErrors('role');
 
@@ -140,7 +142,7 @@ test('removed member current team falls back to another team', function (): void
 
     $teacher->update(['current_team_id' => $team->id]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.members.destroy', [$team, $teacher]));
 
     expect($teacher->fresh()->current_team_id)->toBe($remainingTeam->id);

@@ -9,6 +9,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 const INVITED_USER_PASSWORD = 'Str0ng-Passw0rd!2026';
 
 function pendingAdminInvitation(array $attributes = []): TeamInvitation
@@ -27,7 +32,7 @@ function pendingAdminInvitation(array $attributes = []): TeamInvitation
 test('the invitation link shows the password form for a new user', function (): void {
     $invitation = pendingAdminInvitation();
 
-    $this->get(route('invitations.join.show', $invitation->code))
+    get(route('invitations.join.show', $invitation->code))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('auth/accept-invitation')
@@ -40,7 +45,7 @@ test('the invitation link redirects to login when the account already exists', f
     $invitation = pendingAdminInvitation();
     User::factory()->create(['email' => 'diretor@example.com']);
 
-    $this->get(route('invitations.join.show', $invitation->code))
+    get(route('invitations.join.show', $invitation->code))
         ->assertRedirect(route('login', ['invitation' => $invitation->code]));
 });
 
@@ -48,14 +53,14 @@ test('expired and accepted invitation links are not found', function (): void {
     $expired = pendingAdminInvitation(['expires_at' => now()->subMinute()]);
     $accepted = pendingAdminInvitation(['email' => 'outro@example.com', 'accepted_at' => now()]);
 
-    $this->get(route('invitations.join.show', $expired->code))->assertNotFound();
-    $this->get(route('invitations.join.show', $accepted->code))->assertNotFound();
+    get(route('invitations.join.show', $expired->code))->assertNotFound();
+    get(route('invitations.join.show', $accepted->code))->assertNotFound();
 });
 
 test('a new user can set a password and join the school', function (): void {
     $invitation = pendingAdminInvitation();
 
-    $this->post(route('invitations.join.store', $invitation->code), [
+    post(route('invitations.join.store', $invitation->code), [
         'name' => 'Maria Silva',
         'password' => INVITED_USER_PASSWORD,
         'password_confirmation' => INVITED_USER_PASSWORD,
@@ -63,7 +68,7 @@ test('a new user can set a password and join the school', function (): void {
 
     $user = User::where('email', 'diretor@example.com')->firstOrFail();
 
-    $this->assertAuthenticatedAs($user);
+    assertAuthenticatedAs($user);
     expect($user->name)->toBe('Maria Silva');
     expect($user->email_verified_at)->not->toBeNull();
     expect(Hash::check(INVITED_USER_PASSWORD, $user->password))->toBeTrue();
@@ -75,13 +80,13 @@ test('a new user can set a password and join the school', function (): void {
 test('the password confirmation is required', function (): void {
     $invitation = pendingAdminInvitation();
 
-    $this->post(route('invitations.join.store', $invitation->code), [
+    post(route('invitations.join.store', $invitation->code), [
         'name' => 'Maria Silva',
         'password' => INVITED_USER_PASSWORD,
         'password_confirmation' => 'different',
     ])->assertSessionHasErrors('password');
 
-    $this->assertGuest();
+    assertGuest();
     expect(User::where('email', 'diretor@example.com')->exists())->toBeFalse();
     expect($invitation->fresh()->isPending())->toBeTrue();
 });
@@ -89,7 +94,7 @@ test('the password confirmation is required', function (): void {
 test('a used invitation cannot create another account', function (): void {
     $invitation = pendingAdminInvitation(['accepted_at' => now()]);
 
-    $this->post(route('invitations.join.store', $invitation->code), [
+    post(route('invitations.join.store', $invitation->code), [
         'name' => 'Maria Silva',
         'password' => INVITED_USER_PASSWORD,
         'password_confirmation' => INVITED_USER_PASSWORD,
@@ -102,13 +107,13 @@ test('an existing account is sent to login instead of being overwritten', functi
     $invitation = pendingAdminInvitation();
     $existing = User::factory()->create(['email' => 'diretor@example.com', 'name' => 'Original']);
 
-    $this->post(route('invitations.join.store', $invitation->code), [
+    post(route('invitations.join.store', $invitation->code), [
         'name' => 'Intruder',
         'password' => INVITED_USER_PASSWORD,
         'password_confirmation' => INVITED_USER_PASSWORD,
     ])->assertRedirect(route('login', ['invitation' => $invitation->code]));
 
-    $this->assertGuest();
+    assertGuest();
     expect($existing->fresh()->name)->toBe('Original');
     expect($invitation->fresh()->isPending())->toBeTrue();
 });

@@ -14,6 +14,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
+use function Pest\Laravel\actingAs;
+
 test('route model binding of a school model runs with the school of the route', function (): void {
     Route::middleware(['web', 'auth', EnsureTeamMembership::class])
         ->get('{current_team}/binding-probe/{signatory}', fn (string $currentTeam, SchoolSignatory $signatory) => response()->json([
@@ -27,12 +29,12 @@ test('route model binding of a school model runs with the school of the route', 
     $own = SchoolSignatory::factory()->for($team)->create();
     $foreign = SchoolSignatory::factory()->for(Team::factory()->create())->create();
 
-    $this->actingAs($user)
+    actingAs($user)
         ->getJson("/{$team->slug}/binding-probe/{$own->id}")
         ->assertOk()
         ->assertJson(['id' => $own->id]);
 
-    $this->actingAs($user)
+    actingAs($user)
         ->getJson("/{$team->slug}/binding-probe/{$foreign->id}")
         ->assertNotFound();
 });

@@ -8,11 +8,15 @@ use App\Models\TeamInvitation;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\get;
+
 test('guests are redirected to the login page', function (): void {
     $user = User::factory()->create();
     $team = $user->currentTeam;
 
-    $response = $this->get(route('dashboard'));
+    $response = get(route('dashboard'));
     $response->assertRedirect(route('login'));
 });
 
@@ -20,8 +24,7 @@ test('authenticated users can visit the dashboard', function (): void {
     $user = User::factory()->create();
     $team = $user->currentTeam;
 
-    $response = $this
-        ->actingAs($user)
+    $response = actingAs($user)
         ->get(route('dashboard'));
 
     $response->assertOk();
@@ -40,8 +43,7 @@ test('dashboard includes pending invitations for the authenticated user', functi
         'invited_by' => $owner->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
+    $response = actingAs($invitedUser)
         ->get(route('dashboard'));
 
     $response->assertOk();
@@ -69,8 +71,7 @@ test('dashboard does not include accepted invitations', function (): void {
         'invited_by' => $owner->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
+    $response = actingAs($invitedUser)
         ->get(route('dashboard'));
 
     $response->assertOk();
@@ -93,8 +94,7 @@ test('dashboard excludes expired invitations without deleting them', function ()
         'invited_by' => $owner->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
+    $response = actingAs($invitedUser)
         ->get(route('dashboard'));
 
     $response->assertOk();
@@ -103,7 +103,7 @@ test('dashboard excludes expired invitations without deleting them', function ()
         ->has('pendingInvitations', 0),
     );
 
-    $this->assertDatabaseHas('team_invitations', [
+    assertDatabaseHas('team_invitations', [
         'id' => $invitation->id,
     ]);
 });
@@ -121,8 +121,7 @@ test('dashboard does not include or delete other users invitations', function ()
         'invited_by' => $owner->id,
     ]);
 
-    $response = $this
-        ->actingAs($invitedUser)
+    $response = actingAs($invitedUser)
         ->get(route('dashboard'));
 
     $response->assertOk();
@@ -131,7 +130,7 @@ test('dashboard does not include or delete other users invitations', function ()
         ->has('pendingInvitations', 0),
     );
 
-    $this->assertDatabaseHas('team_invitations', [
+    assertDatabaseHas('team_invitations', [
         'id' => $invitation->id,
     ]);
 });

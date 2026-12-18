@@ -12,6 +12,11 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\freezeSecond;
+
 function schoolWith(User $admin, ?User $teacher = null): Team
 {
     $team = Team::factory()->create();
@@ -64,7 +69,7 @@ test('removing someone who is not a member returns not found', function (): void
     $team = schoolWith($admin);
     $outsider = User::factory()->create();
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.members.destroy', [$team, $outsider]))
         ->assertNotFound();
 
@@ -79,21 +84,21 @@ test('an accepted invitation cannot be cancelled', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.invitations.destroy', [$team, $invitation]))
         ->assertNotFound();
 
-    $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
 test('invitation e-mails are normalized and expire after the default period', function (): void {
     Notification::fake();
-    $this->freezeSecond();
+    freezeSecond();
 
     $admin = User::factory()->create();
     $team = schoolWith($admin);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => '  Invited@Example.COM ',
             'role' => TeamRole::Teacher->value,
@@ -113,14 +118,14 @@ test('a super admin e-mail cannot be invited to a school', function (): void {
     $admin = User::factory()->create();
     $team = schoolWith($admin);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'ROOT@example.com',
             'role' => TeamRole::Teacher->value,
         ])
         ->assertSessionHasErrors('email');
 
-    $this->assertDatabaseMissing('team_invitations', ['email' => 'root@example.com']);
+    assertDatabaseMissing('team_invitations', ['email' => 'root@example.com']);
 });
 
 test('a super admin cannot accept an invitation to a school', function (): void {
@@ -134,7 +139,7 @@ test('a super admin cannot accept an invitation to a school', function (): void 
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($superAdmin)
+    actingAs($superAdmin)
         ->post(route('invitations.accept', $invitation))
         ->assertSessionHasErrors('invitation');
 
@@ -148,14 +153,14 @@ test('a school cannot be created for the e-mail of a super admin', function (): 
     $superAdmin = User::factory()->superAdmin()->create();
     $other = User::factory()->superAdmin()->create(['email' => 'other-root@example.com']);
 
-    $this->actingAs($superAdmin)
+    actingAs($superAdmin)
         ->post(route('admin.schools.store'), [
             'name' => 'Escola Nova',
             'admin_email' => $other->email,
         ])
         ->assertSessionHasErrors('admin_email');
 
-    $this->assertDatabaseMissing('teams', ['name' => 'Escola Nova']);
+    assertDatabaseMissing('teams', ['name' => 'Escola Nova']);
 });
 
 test('a school cannot be created with a reserved name', function (): void {
@@ -163,12 +168,12 @@ test('a school cannot be created with a reserved name', function (): void {
 
     $superAdmin = User::factory()->superAdmin()->create();
 
-    $this->actingAs($superAdmin)
+    actingAs($superAdmin)
         ->post(route('admin.schools.store'), [
             'name' => 'Admin',
             'admin_email' => 'diretor@example.com',
         ])
         ->assertSessionHasErrors('name');
 
-    $this->assertDatabaseMissing('teams', ['name' => 'Admin']);
+    assertDatabaseMissing('teams', ['name' => 'Admin']);
 });

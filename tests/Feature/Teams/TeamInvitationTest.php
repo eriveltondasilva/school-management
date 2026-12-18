@@ -9,6 +9,10 @@ use App\Models\User;
 use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
 use Illuminate\Support\Facades\Notification;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+
 test('team invitations can be created', function (): void {
     Notification::fake();
 
@@ -17,14 +21,14 @@ test('team invitations can be created', function (): void {
 
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
         ])
         ->assertRedirect(route('teams.edit', $team));
 
-    $this->assertDatabaseHas('team_invitations', [
+    assertDatabaseHas('team_invitations', [
         'team_id' => $team->id,
         'email' => 'invited@example.com',
         'role' => TeamRole::Teacher->value,
@@ -78,7 +82,7 @@ test('team invitations can be created by admins', function (): void {
     $team->members()->attach($firstAdmin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
@@ -96,7 +100,7 @@ test('existing team members cannot be invited', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'teacher@example.com',
             'role' => TeamRole::Teacher->value,
@@ -118,7 +122,7 @@ test('duplicate invitations cannot be created', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
@@ -134,7 +138,7 @@ test('team invitations cannot be created by teachers', function (): void {
     $team->members()->attach($admin, ['role' => TeamRole::Admin->value]);
     $team->members()->attach($teacher, ['role' => TeamRole::Teacher->value]);
 
-    $this->actingAs($teacher)
+    actingAs($teacher)
         ->post(route('teams.invitations.store', $team), [
             'email' => 'invited@example.com',
             'role' => TeamRole::Teacher->value,
@@ -153,11 +157,11 @@ test('team invitations can be cancelled by admins', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->delete(route('teams.invitations.destroy', [$team, $invitation]))
         ->assertRedirect(route('teams.edit', $team));
 
-    $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations can be accepted', function (): void {
@@ -174,7 +178,7 @@ test('team invitations can be accepted', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $response = $this->actingAs($invitedUser)
+    $response = actingAs($invitedUser)
         ->post(route('invitations.accept', $invitation));
 
     $response->assertRedirect(route('dashboard'));
@@ -197,11 +201,11 @@ test('team invitations can be declined by the invited user', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($invitedUser)
+    actingAs($invitedUser)
         ->delete(route('invitations.decline', $invitation))
         ->assertRedirect(route('home.redirect'));
 
-    $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations cannot be declined by uninvited user', function (): void {
@@ -217,11 +221,11 @@ test('team invitations cannot be declined by uninvited user', function (): void 
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($uninvitedUser)
+    actingAs($uninvitedUser)
         ->delete(route('invitations.decline', $invitation))
         ->assertSessionHasErrors('invitation');
 
-    $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
 test('accepted team invitations cannot be declined', function (): void {
@@ -237,11 +241,11 @@ test('accepted team invitations cannot be declined', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($invitedUser)
+    actingAs($invitedUser)
         ->delete(route('invitations.decline', $invitation))
         ->assertSessionHasErrors('invitation');
 
-    $this->assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseHas('team_invitations', ['id' => $invitation->id]);
 });
 
 test('team invitations cannot be accepted by uninvited user', function (): void {
@@ -257,7 +261,7 @@ test('team invitations cannot be accepted by uninvited user', function (): void 
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($uninvitedUser)
+    actingAs($uninvitedUser)
         ->post(route('invitations.accept', $invitation))
         ->assertSessionHasErrors('invitation');
 
@@ -277,7 +281,7 @@ test('expired invitations cannot be accepted', function (): void {
         'invited_by' => $admin->id,
     ]);
 
-    $this->actingAs($invitedUser)
+    actingAs($invitedUser)
         ->post(route('invitations.accept', $invitation))
         ->assertSessionHasErrors('invitation');
 

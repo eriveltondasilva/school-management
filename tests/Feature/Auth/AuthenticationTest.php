@@ -12,8 +12,14 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticated;
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 test('login screen can be rendered', function (): void {
-    $response = $this->get(route('login'));
+    $response = get(route('login'));
 
     $response->assertOk();
 });
@@ -29,7 +35,7 @@ test('login screen includes team invitation context', function (): void {
         'invited_by' => $owner->id,
     ]);
 
-    $response = $this->get(route('login', ['invitation' => $invitation->code]));
+    $response = get(route('login', ['invitation' => $invitation->code]));
 
     $response->assertOk();
     $response->assertInertia(fn (Assert $page) => $page
@@ -42,12 +48,12 @@ test('login screen includes team invitation context', function (): void {
 test('users can authenticate using the login screen', function (): void {
     $user = User::factory()->create();
 
-    $response = $this->post(route('login.store'), [
+    $response = post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticated();
+    assertAuthenticated();
     $response->assertRedirect(route('dashboard'));
 });
 
@@ -77,33 +83,33 @@ test('users with two factor enabled are redirected to two factor challenge', fun
 
     $user = User::factory()->withTwoFactor()->create();
 
-    $response = $this->post(route('login'), [
+    $response = post(route('login'), [
         'email' => $user->email,
         'password' => 'password',
     ]);
 
     $response->assertRedirect(route('two-factor.login'));
     $response->assertSessionHas('login.id', $user->id);
-    $this->assertGuest();
+    assertGuest();
 });
 
 test('users can not authenticate with invalid password', function (): void {
     $user = User::factory()->create();
 
-    $this->post(route('login.store'), [
+    post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
     ]);
 
-    $this->assertGuest();
+    assertGuest();
 });
 
 test('users can logout', function (): void {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->post(route('logout'));
+    $response = actingAs($user)->post(route('logout'));
 
-    $this->assertGuest();
+    assertGuest();
     $response->assertRedirect(route('home'));
 });
 
@@ -112,7 +118,7 @@ test('users are rate limited', function (): void {
 
     RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
 
-    $response = $this->post(route('login.store'), [
+    $response = post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
     ]);

@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Support\CurrentTeam;
 use Illuminate\Support\Facades\Route;
 
+use function Pest\Laravel\actingAs;
+
 test('records are filled with the current team on creation', function (): void {
     $team = Team::factory()->create();
     app(CurrentTeam::class)->set($team);
@@ -79,7 +81,7 @@ test('the team membership middleware sets the current team', function (): void {
     $team = Team::factory()->create();
     $team->members()->attach($user, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($user)
+    actingAs($user)
         ->getJson("/{$team->slug}/tenancy-probe")
         ->assertOk()
         ->assertJson(['team_id' => $team->id]);

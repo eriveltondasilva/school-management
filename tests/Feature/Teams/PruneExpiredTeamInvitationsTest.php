@@ -7,8 +7,13 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 
+use function Pest\Laravel\artisan;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\travelTo;
+
 test('expired invitations are deleted by the scheduled cleanup', function (): void {
-    $this->travelTo(now()->startOfDay());
+    travelTo(now()->startOfDay());
 
     $owner = User::factory()->create();
     $team = Team::factory()->create();
@@ -30,17 +35,17 @@ test('expired invitations are deleted by the scheduled cleanup', function (): vo
         'invited_by' => $owner->id,
     ]);
 
-    $this->artisan('schedule:run')->assertSuccessful();
+    artisan('schedule:run')->assertSuccessful();
 
-    $this->assertDatabaseMissing('team_invitations', [
+    assertDatabaseMissing('team_invitations', [
         'id' => $expiredInvitation->id,
     ]);
 
-    $this->assertDatabaseHas('team_invitations', [
+    assertDatabaseHas('team_invitations', [
         'id' => $unexpiredInvitation->id,
     ]);
 
-    $this->assertDatabaseHas('team_invitations', [
+    assertDatabaseHas('team_invitations', [
         'id' => $invitationWithoutExpiration->id,
     ]);
 });

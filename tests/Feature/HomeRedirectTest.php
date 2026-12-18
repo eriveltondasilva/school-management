@@ -8,6 +8,12 @@ use App\Models\TeamInvitation;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 function userWithoutSchool(): User
 {
     $user = User::factory()->create();
@@ -32,13 +38,13 @@ function invitationFor(User $user, ?Team $team = null): TeamInvitation
 }
 
 test('guests are sent to the login page', function (): void {
-    $this->get('/dashboard')->assertRedirect(route('login'));
+    get('/dashboard')->assertRedirect(route('login'));
 });
 
 test('a super admin is sent to the platform area', function (): void {
     $superAdmin = User::factory()->superAdmin()->create();
 
-    $this->actingAs($superAdmin)
+    actingAs($superAdmin)
         ->get('/dashboard')
         ->assertRedirect('/admin/schools');
 });
@@ -46,7 +52,7 @@ test('a super admin is sent to the platform area', function (): void {
 test('a school member is sent to the dashboard of the current school', function (): void {
     $user = User::factory()->create();
 
-    $this->actingAs($user)
+    actingAs($user)
         ->get('/dashboard')
         ->assertRedirect("/{$user->currentTeam->slug}/dashboard");
 });
@@ -55,7 +61,7 @@ test('a user without a school sees the pending invitations', function (): void {
     $user = userWithoutSchool();
     $invitation = invitationFor($user);
 
-    $this->actingAs($user)
+    actingAs($user)
         ->get('/dashboard')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -67,7 +73,7 @@ test('a user without a school sees the pending invitations', function (): void {
 });
 
 test('a user without a school and without invitations sees an empty list', function (): void {
-    $this->actingAs(userWithoutSchool())
+    actingAs(userWithoutSchool())
         ->get('/dashboard')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -79,19 +85,19 @@ test('a user without a school and without invitations sees an empty list', funct
 test('logging in without a school lands on the home redirect instead of failing', function (): void {
     $user = userWithoutSchool();
 
-    $this->post(route('login.store'), [
+    post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
     ])->assertRedirect('/dashboard');
 
-    $this->assertAuthenticatedAs($user);
+    assertAuthenticatedAs($user);
 });
 
 test('a user without a school can accept an invitation from the no-school page', function (): void {
     $user = userWithoutSchool();
     $invitation = invitationFor($user);
 
-    $this->actingAs($user)
+    actingAs($user)
         ->post(route('invitations.accept', $invitation))
         ->assertRedirect("/{$invitation->team->slug}/dashboard");
 
@@ -103,9 +109,9 @@ test('a user without a school can decline an invitation', function (): void {
     $user = userWithoutSchool();
     $invitation = invitationFor($user);
 
-    $this->actingAs($user)
+    actingAs($user)
         ->delete(route('invitations.decline', $invitation))
         ->assertRedirect(route('home.redirect'));
 
-    $this->assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
+    assertDatabaseMissing('team_invitations', ['id' => $invitation->id]);
 });
