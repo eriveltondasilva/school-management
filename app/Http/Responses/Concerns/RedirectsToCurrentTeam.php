@@ -17,23 +17,24 @@ trait RedirectsToCurrentTeam
             return route('admin.schools.index', absolute: false);
         }
 
-        $team = $this->currentTeam($request);
+        $team = $this->findTeam($request);
+
+        // A user without a school lands on /dashboard, which lists the pending invitations.
+        if ($team === null) {
+            return route('home.redirect', absolute: false);
+        }
 
         URL::defaults(['current_team' => $team->slug]);
 
         return "/{$team->slug}{$redirect}";
     }
 
-    protected function currentTeam(Request $request): Team
+    protected function findTeam(Request $request): ?Team
     {
         $user = $request->user();
 
         abort_if(! $user, 403);
 
-        $team = $user->currentTeam ?? $user->fallbackTeam();
-
-        abort_if(! $team, 403);
-
-        return $team;
+        return $user->currentTeam ?? $user->fallbackTeam();
     }
 }

@@ -9,7 +9,7 @@ use App\Models\Team;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
-/** Holds the team (school) of the current request, job or command. Bound as a singleton in AppServiceProvider. */
+/** Holds the team (school) of the current request, job or command. Scoped: one instance per request or job. */
 #[Scoped]
 final class CurrentTeam
 {

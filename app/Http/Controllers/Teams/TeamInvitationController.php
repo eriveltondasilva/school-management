@@ -96,6 +96,7 @@ final class TeamInvitationController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation declined.')]);
 
-        return to_route('dashboard');
+        // A user without a school has no dashboard of its own, so go through the home redirect.
+        return to_route('home.redirect');
     }
 }
