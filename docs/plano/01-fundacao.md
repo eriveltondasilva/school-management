@@ -6,12 +6,6 @@
 - Base: `laravel/react-starter-kit`, branch `teams` (a `main` não tem teams), commit `e3eebe8`. Vem com Fortify, passkeys e 2FA.
 - Testes em Pest, só em PostgreSQL (o plano usa exclusion constraints, índices parciais, `jsonb`, FKs compostas; não rodam em SQLite).
 
-## Pendências da adaptação do kit
-
-Aplicada na etapa 1, no fluxo do super_admin, nos convites e na limpeza do código morto de criar, excluir e sair de escola. Falta:
-
-- **Código morto residual.** Remover o valor `'Register'` de `team-invitation-alert.tsx` (não há tela de registro).
-
 ## Multi-tenancy
 
 - Team = escola (sem tabela `schools`), sem lib de tenancy. Jobs e comandos recebem o team por um `CurrentTeam` com escopo por request/job (`#[Scoped]`) + job middleware. A UI exibe "Escola".

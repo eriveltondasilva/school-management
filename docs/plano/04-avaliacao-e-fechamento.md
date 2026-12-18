@@ -20,15 +20,18 @@
 - Valores em `decimal(5,2)`, entrada limitada a 2 casas e validada contra a escala do esquema.
 - Cálculo exato com `brick/math` (nunca `float`). Arredonda só nos resultados (período e ano), meio para cima (6,95 vira 7,0 com 1 casa). A comparação com a mínima usa o valor arredondado.
 - Um único calculador puro (`PeriodAverageCalculator`) serve à prévia, à elegibilidade da recuperação e ao fechamento.
+- **Prévia:** na tela de lançamento, o professor vê por aluno a média parcial, a elegibilidade para recuperação e a nota com recuperação. Nada disso é gravado. Em esquema de conceito não há cálculo: o professor escolhe o conceito.
+- A média anual usa as notas de período já arredondadas (as mesmas do boletim).
 
 ## Recuperação
 
 - Período e final são independentes (pode ter as duas, uma ou nenhuma).
 - Unique parcial: uma de período por `(classroom, subject, period)` e uma final por `(classroom, subject)`. CHECK `(type = 'final_recovery') = (academic_period_id IS NULL)`. Não pode ser criada com a flag desligada.
 - Só para quem está abaixo da mínima (validado na Action de lançamento). Pendência de recuperação só vale para elegíveis.
-- Se uma nota corrigida deixar o aluno inelegível, a recuperação já lançada é ignorada com aviso, não apagada.
+- Se uma nota corrigida deixar o aluno inelegível, a recuperação já lançada nunca é apagada. Com `replace_if_higher`, continua valendo se for maior que a média corrigida. Com `average` ou `replace`, é ignorada com aviso. Vale para a recuperação de período e a final.
 - Cascata: recuperação do período sobre a média do período; média anual usa os períodos já recuperados; recuperação final, por disciplina, sobre a média anual de quem ainda está abaixo da mínima.
 - Esquema de conceito não tem avaliação de recuperação no sistema: a escola a faz conforme o regimento, e o professor revê o conceito do período ou do ano antes do fechamento. O conceito anterior não é guardado.
+- Período com resultado `imported` não tem recuperação de período. A recuperação final continua valendo.
 
 ## Fechamento e resultado
 
@@ -46,6 +49,7 @@
 - **Reabrir ano:** descarta `subject_results`, `outcome` e a sobrescrita (pede confirmação; snapshot do descartado em `audit_logs`).
 - Constraints: unique `(enrollment_id, subject_id, academic_period_id)` em `period_results`; unique `(enrollment_id, subject_id)` em `subject_results`; CHECK de `score` XOR `concept_id`; `origin_school_name` obrigatório quando houver `imported`.
 - Painel de pendências por professor e disciplina (notas e chamadas), incluindo disciplinas "sem professor".
+- **Período fechado:** avaliações e notas do período não podem ser criadas, editadas nem apagadas, por professor ou admin. Para corrigir, o admin reabre o período.
 
 ## Parecer descritivo
 
