@@ -10,7 +10,7 @@
 
 Aplicada na etapa 1, no fluxo do super_admin, nos convites e na limpeza do código morto de criar, excluir e sair de escola. Falta:
 
-- **Código morto residual.** Remover `TeamPermission::AddMember`, `TeamPolicy::addMember`, `canAddMember` (`TeamPermissions`, `HasTeams`, tipo em `teams.ts`) e o valor `'Register'` de `team-invitation-alert.tsx`.
+- **Código morto residual.** Remover o valor `'Register'` de `team-invitation-alert.tsx` (não há tela de registro).
 
 ## Multi-tenancy
 
