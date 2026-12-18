@@ -8,19 +8,15 @@
 
 ## Pendências da adaptação do kit
 
-Aplicada na etapa 1 e na limpeza do código morto de criar, excluir e sair de escola. Falta:
+Aplicada na etapa 1, no fluxo do super_admin, nos convites e na limpeza do código morto de criar, excluir e sair de escola. Falta:
 
-- **Convite para usuário sem conta.** `accept` exige usuário autenticado. Fluxo: o convidado recebe o link por e-mail, que valida o `code` e o e-mail do convite, e define a senha ali (sem senha temporária, sem registro público). Validade padrão do kit: 3 dias.
-- **Super_admin.** Rotas próprias, fora do prefixo `{current_team}` e sem o middleware de pertença. `EnsureTeamMembership` não deve deixar o super_admin passar por membro.
-- **Código morto.** Remover rotas, controller e telas de criar, excluir e sair de escola (criar e remover escola é só do super_admin; `TeamPolicy` já bloqueia).
-- **Team atual.** `SetTeamUrlDefaults` pode usar `currentTeam` só como padrão de URL. O `CurrentTeam` singleton deve cobrir os parâmetros `current_team` e `team`.
-- **`TeamPermission`.** Reescrever sem `DeleteTeam`.
+- **Código morto residual.** Remover `TeamPermission::AddMember`, `TeamPolicy::addMember`, `canAddMember` (`TeamPermissions`, `HasTeams`, tipo em `teams.ts`) e o valor `'Register'` de `team-invitation-alert.tsx`.
 
 ## Multi-tenancy
 
 - Team = escola (sem tabela `schools`), sem lib de tenancy. Jobs e comandos recebem o team por um `CurrentTeam` com escopo por request/job (`#[Scoped]`) + job middleware. A UI exibe "Escola".
 - **Isolamento:** validação por team em toda Action/Rule; unique `(team_id, id)` e FK composta nas tabelas sensíveis (`enrollments`, `attendances`, `assessment_results`); teste de isolamento entre duas escolas.
-- **Team atual:** derivado da rota, nunca de estado persistido (duas abas em escolas diferentes gravariam no team errado). `users.current_team_id` serve só para redirecionar após o login e muda no login e em `teams.switch`. A pertença é validada no route binding. O `EnsureTeamMembership` não grava nada.
+- **Team atual:** derivado da rota, nunca de estado persistido (duas abas em escolas diferentes gravariam no team errado). `users.current_team_id` serve só para redirecionar após o login e muda no login e em `teams.switch`. A pertença é validada no route binding. O `EnsureTeamMembership` não grava nada e tem prioridade sobre o `SubstituteBindings`, para que o `CurrentTeam` já esteja definido quando um model escolar for resolvido pela rota.
 - Todo registro escolar tem `team_id` (global scope). Exceção: `grade_levels` (global).
 - Trait `BelongsToTeam`: preenche `team_id` ao criar e lança exceção se não houver team. Nunca consulta sem escopo. Jobs, comandos, seeders e PDFs em fila exigem team explícito.
 - Todo índice de consulta em tabela escolar começa por `team_id`. Toda FK tem índice.
@@ -31,8 +27,10 @@ Aplicada na etapa 1 e na limpeza do código morto de criar, excluir e sair de es
 
 ## Papéis e permissões
 
-- **super_admin:** flag global em `users`, fora de qualquer team, com rotas próprias. Cria escolas e convida o primeiro admin. Sem acesso a dados escolares na v1 ("entrar como": futuro). Ações auditadas.
+- **super_admin:** flag global em `users`, fora de qualquer team, com rotas próprias. Cria escolas e convida o primeiro admin. Sem acesso a dados escolares na v1 ("entrar como": futuro). Ações auditadas. O e-mail de um super_admin não pode ser convidado para uma escola e ele não aceita convite.
 - **Entrada no sistema:** registro público desligado; usuários entram por convite.
+- **Conta:** o usuário não exclui a própria conta (o histórico acadêmico referencia `users` com `restrictOnDelete`). Para tirar o acesso, o admin remove o membro da escola.
+- **Usuário sem escola:** é um estado, não um papel (quem não é super_admin e não tem participação em nenhuma escola). Em `/dashboard` vê os convites pendentes e pode aceitá-los ou recusá-los.
 - **admin / teacher:** papel por team (`team_members`, model `Membership`, enum `TeamRole`); o mesmo usuário pode ter papéis diferentes em escolas diferentes.
 - **admin:** tudo na escola (cadastros, matrículas, fechamento de período e ano, reabertura, sobrescrita de resultado, grade de horários e exceções de aula).
 - **teacher:** lança notas, chamada e parecer nas suas turmas. Vê os alunos delas sem CPF e documentos, a própria grade e as aulas do dia. Vê nome, parentesco e telefone do responsável como contato de emergência.
@@ -49,8 +47,8 @@ Aplicada na etapa 1 e na limpeza do código morto de criar, excluir e sair de es
 - Enums: `string` + CHECK, com PHP backed enum, no lugar do `enum()` do Laravel.
 - Dados acadêmicos com `restrictOnDelete`; quem sai do team não apaga `recorded_by` nem `written_by`.
 - `Model::shouldBeStrict()` em desenvolvimento. `down()` em toda migration.
-- `Conexão \pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado.`
-- Testes de arquitetura (Pest arch(), em `tests/Unit/ArchitectureTest.php`) garantem: models escolares usam `BelongsToTeam`; Actions e Models não dependem da camada HTTP; enums backed por string; sem env() fora de config/; sem `floatval/round/floor/ceil` em `App\Services`; `withoutGlobalScope(s)` só em arquivos de uma lista explícita.
+- Conexão `pgsql` com `'timezone' => 'UTC'` em `config/database.php`, igual ao fuso do app. Sem isso o PostgreSQL interpreta as datas gravadas no fuso do servidor e o `timestamptz` fica deslocado.
+- Testes de arquitetura (Pest arch(), em `tests/Unit/ArchitectureTest.php`) garantem: models escolares usam `BelongsToTeam`; Actions e Models não dependem da camada HTTP nem do Inertia; enums backed por string; sem env() fora de config/; sem `floatval/round/floor/ceil` em `App\Services`; `withoutGlobalScope(s)` e `newQueryWithoutScope` só em arquivos de uma lista explícita (varre `app/`, `bootstrap/`, `database/` e `routes/`).
 
 ## Auditoria
 
