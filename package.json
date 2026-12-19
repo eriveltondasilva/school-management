@@ -43,13 +43,13 @@
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",
     "typescript": "^6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    "vite": "catalog:"
   },
   "devDependencies": {
     "@laravel/vite-plugin-wayfinder": "^0.1.11",
     "@types/node": "^26.6.12",
     "oxc-transform-react": "^0.156.0",
-    "vite-plus": "1.8.0"
+    "vite-plus": "catalog:"
   },
   "optionalDependencies": {
     "@laravel/multiplex": "^0.4.5",
@@ -61,7 +61,11 @@
     "lightningcss-win32-x64-msvc": "^1.33.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    "vite": "catalog:"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "catalog": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1"
+  }
 }
