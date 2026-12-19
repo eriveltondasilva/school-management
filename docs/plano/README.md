@@ -59,3 +59,4 @@ Etapa 1 concluída (kit adaptado: `teams` com colunas da escola, `team_members.r
 - Horário diferente em algum dia da semana (ex.: sexta mais curta): confirmar com a escola piloto; exigiria weekday opcional em `lesson_slots`.
 - Copiar a grade do ano anterior e trocar aulas entre professores: futuro.
 - Excluir ou arquivar escola (super_admin): não implementado. Definir quando for necessário, já que a escola com dados escolares não pode ser apagada (\restrictOnDelete).
+- Casas decimais da frequência na exibição (arredondada para baixo): não definido, decidir na etapa dos documentos.
