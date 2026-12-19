@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { tw, toUrl } from './utils';
 
-import { toUrl } from './toUrl';
+import { tw, toUrl } from './utils';
 
 describe('toUrl', () => {
   it('returns the string as is when href is a string', () => {
