@@ -5,6 +5,7 @@
 - Laravel 13 + PostgreSQL 18, Inertia + React/TS, Tailwind + shadcn/ui.
 - Base: `laravel/react-starter-kit`, branch `teams` (a `main` não tem teams), commit `e3eebe8`. Vem com Fortify, passkeys e 2FA.
 - Testes em Pest, só em PostgreSQL (o plano usa exclusion constraints, índices parciais, `jsonb`, FKs compostas; não rodam em SQLite).
+- **UI:** shadcn/ui com estilo `base-vega` (ver `components.json`), sobre **Base UI** (`@base-ui/react`), não Radix. Componente do shadcn entra por CLI em `@/components/ui`. Componente próprio, quando o shadcn não cobrir, é criado sobre primitivos do Base UI, com `cva` + `cn`, seguindo o padrão dos de `ui/`. Sem Radix nem outra lib de componentes. A API do Base UI difere da do Radix (ex.: prop `render` no lugar de `asChild`): conferir a documentação do Base UI antes de escrever. Documentação de referência: https://ui.shadcn.com/llms.txt e https://base-ui.com/llms.txt (índices; abrir a página do componente em questão). Antes de criar ou alterar componente, consultar a doc atual e o padrão dos arquivos existentes em `@/components/ui`; não escrever a API de memória.
 
 ## Multi-tenancy
 
