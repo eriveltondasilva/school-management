@@ -88,4 +88,13 @@ export default defineConfig({
       stylesheet: 'resources/css/app.css',
     },
   },
+  test: {
+    include: ['resources/js/**/*.test.ts'],
+    exclude: [
+      'resources/js/actions/**',
+      'resources/js/routes/**',
+      'resources/js/wayfinder/**',
+      'resources/js/components/ui/**',
+    ],
+  },
 });

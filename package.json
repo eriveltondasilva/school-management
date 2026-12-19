@@ -16,6 +16,7 @@
     "lint:fix": "vp lint --fix",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
+    "test": "vp test",
     "2XXXX": "",
     "types:check": "bun check --no-script",
     "prepare": "vp config"
