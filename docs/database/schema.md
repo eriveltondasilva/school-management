@@ -153,9 +153,9 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); t
 | scale_min | numeric(5,2) | yes |  |  |
 | scale_max | numeric(5,2) | yes |  |  |
 | passing_score | numeric(5,2) | yes |  |  |
-| averaging_method | character varying(255) | no | 'arithmetic'::character varying |  |
-| annual_method | character varying(255) | no | 'simple_average'::character varying |  |
-| decimal_places | smallint | no | '1'::smallint |  |
+| averaging_method | character varying(255) | yes | 'arithmetic'::character varying |  |
+| annual_method | character varying(255) | yes | 'simple_average'::character varying |  |
+| decimal_places | smallint | yes | '1'::smallint |  |
 | minimum_attendance_percentage | smallint | no | '75'::smallint |  |
 | justified_absences_count_as_absence | boolean | no | true |  |
 | period_recovery_enabled | boolean | no | false |  |

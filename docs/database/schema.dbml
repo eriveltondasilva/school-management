@@ -151,9 +151,9 @@ Table grading_schemes {
   scale_min "numeric(5,2)"
   scale_max "numeric(5,2)"
   passing_score "numeric(5,2)"
-  averaging_method "character varying(255)" [not null, default: 'arithmetic']
-  annual_method "character varying(255)" [not null, default: 'simple_average']
-  decimal_places smallint [not null, default: '1']
+  averaging_method "character varying(255)" [default: 'arithmetic']
+  annual_method "character varying(255)" [default: 'simple_average']
+  decimal_places smallint [default: '1']
   minimum_attendance_percentage smallint [not null, default: '75']
   justified_absences_count_as_absence boolean [not null, default: true]
   period_recovery_enabled boolean [not null, default: false]
