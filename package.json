@@ -21,7 +21,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@inertiajs/react": "^3.12.0",
     "@inertiajs/vite": "^3.12.0",
     "@laravel/passkeys": "^0.2.0",
