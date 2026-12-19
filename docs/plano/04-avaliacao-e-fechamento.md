@@ -3,13 +3,14 @@
 ## Esquema de avaliação
 
 - `grading_schemes`: catálogo por team. Campos: name (unique por team), type (numeric | concept), `scale_min`, `scale_max`, `passing_score`, averaging_method (arithmetic | weighted), annual_method (simple_average | weighted_average), decimal_places (0 a 2, padrão 1), minimum_attendance_percentage (padrão 75), justified_absences_count_as_absence (padrão true), period_recovery_enabled, final_recovery_enabled, period_recovery_method e final_recovery_method (replace_if_higher | average | replace; enum `RecoveryMethod`).
-- Padrões: `averaging_method` arithmetic, `annual_method` simple_average, recuperações desligadas. `minimum_attendance_percentage` é inteiro de 0 a 100.
+- Padrões do esquema numérico: `averaging_method` arithmetic, `annual_method` simple_average, `decimal_places` 1, recuperações desligadas. No conceito, `averaging_method`, `annual_method` e `decimal_places` ficam nulos. `minimum_attendance_percentage` é inteiro de 0 a 100.
 - `points_sum` fica fora do enum até existir escola que precise.
 - `grading_scheme_concepts` (team, scheme, name, position, `is_passing_threshold`), com FK composta `(team_id, grading_scheme_id)`; nome e posição únicos por esquema; no máximo um limiar (índice único parcial). A aprovação compara a posição do conceito com a do limiar. Sem FK circular.
-- CHECKs: numérico exige escala (`scale_min < scale_max`) e `passing_score` dentro dela; conceito exige os três nulos. Numérico com recuperação ligada exige o método. A Action exige que esquema de conceito tenha conceitos e exatamente um limiar.
+- CHECKs: numérico exige escala (`scale_min < scale_max`) e `passing_score` dentro dela; conceito exige os três nulos. Numérico com recuperação ligada exige o método. A Action exige que esquema de conceito tenha conceitos e exatamente um limiar, conceito exige também `averaging_method`, `annual_method` e `decimal_places` nulos, e numérico exige os três preenchidos.
 - Cada turma aponta para um esquema. Mudar o sistema de notas = esquema novo para turmas novas.
 - Tipo, escala e conceitos travam na primeira avaliação lançada em qualquer turma que usa o esquema; o restante, no primeiro fechamento. Para mudar: duplicar e ajustar.
 - Conceito: o professor escolhe o conceito do período (rascunho em `period_results`, `closed_at` nulo, que o fechamento trava) e do ano. `annual_method` e recuperação só valem para numérico. No conceito, as flags de recuperação ficam desligadas e os métodos, nulos.
+- `decimal_places` é só a escala de arredondamento das notas numéricas. A frequência não o usa (comparação bruta, exibição truncada).
 
 ## Avaliações e notas
 

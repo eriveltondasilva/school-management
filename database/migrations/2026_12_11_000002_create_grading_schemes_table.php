@@ -19,9 +19,11 @@ return new class extends Migration
             $table->decimal('scale_min', 5, 2)->nullable();
             $table->decimal('scale_max', 5, 2)->nullable();
             $table->decimal('passing_score', 5, 2)->nullable();
-            $table->string('averaging_method')->default('arithmetic');
-            $table->string('annual_method')->default('simple_average');
-            $table->unsignedSmallInteger('decimal_places')->default(1);
+            // Calculation rules exist only for numeric schemes. The defaults serve those, and a
+            // concept scheme must null them explicitly (the calculation CHECK refuses the rest).
+            $table->string('averaging_method')->nullable()->default('arithmetic');
+            $table->string('annual_method')->nullable()->default('simple_average');
+            $table->unsignedSmallInteger('decimal_places')->nullable()->default(1);
             $table->unsignedSmallInteger('minimum_attendance_percentage')->default(75);
             $table->boolean('justified_absences_count_as_absence')->default(true);
             $table->boolean('period_recovery_enabled')->default(false);
@@ -46,6 +48,8 @@ return new class extends Migration
             'scale' => "(type = 'concept' AND scale_min IS NULL AND scale_max IS NULL AND passing_score IS NULL)
                 OR (type = 'numeric' AND scale_min IS NOT NULL AND scale_max IS NOT NULL AND passing_score IS NOT NULL
                     AND scale_min < scale_max AND passing_score BETWEEN scale_min AND scale_max)",
+            'calculation' => "(type = 'concept' AND averaging_method IS NULL AND annual_method IS NULL AND decimal_places IS NULL)
+                OR (type = 'numeric' AND averaging_method IS NOT NULL AND annual_method IS NOT NULL AND decimal_places IS NOT NULL)",
             'recovery_required' => "type <> 'numeric'
                 OR ((NOT period_recovery_enabled OR period_recovery_method IS NOT NULL)
                     AND (NOT final_recovery_enabled OR final_recovery_method IS NOT NULL))",
