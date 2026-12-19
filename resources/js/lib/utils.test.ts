@@ -18,6 +18,7 @@ describe('tw', () => {
   });
 
   it('collapses line breaks and indentation and trims the edges', () => {
+    // prettier-ignore
     const result = tw`
       flex
       items-center
@@ -29,6 +30,7 @@ describe('tw', () => {
 
   it('returns an empty string for empty or whitespace-only input', () => {
     expect(tw``).toBe('');
+    // prettier-ignore
     expect(tw`   `).toBe('');
   });
 
