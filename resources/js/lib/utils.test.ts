@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { tw } from './utils';
+import { tw, toUrl } from './utils';
+
+import { toUrl } from './toUrl';
+
+describe('toUrl', () => {
+  it('returns the string as is when href is a string', () => {
+    expect(toUrl('/users?page=2#top')).toBe('/users?page=2#top');
+  });
+
+  it('returns the url property when href is a url/method object', () => {
+    expect(toUrl({ url: '/users', method: 'get' })).toBe('/users');
+  });
+});
 
 describe('tw', () => {
   it('returns a single-line class string unchanged', () => {

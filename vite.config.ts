@@ -47,8 +47,8 @@ export default defineConfig({
       'node_modules/**',
       'public/**',
       'bootstrap/ssr/**',
-      'resources/js/actions/**',
       'resources/js/components/ui/*',
+      'resources/js/actions/**',
       'resources/js/routes/**',
       'resources/js/wayfinder/**',
     ],
@@ -67,10 +67,14 @@ export default defineConfig({
     htmlWhitespaceSensitivity: 'css',
     ignorePatterns: [
       '.github/**',
+      'docs/**',
       'composer.json',
       'resources/js/components/ui/*',
+      'resources/js/actions/**',
+      'resources/js/routes/**',
+      'resources/js/wayfinder/**',
+      'resources/js/**/*.test.ts',
       'resources/views/mail/*',
-      'docs/**',
     ],
     sortImports: {
       groups: [
@@ -84,7 +88,7 @@ export default defineConfig({
       ],
     },
     sortTailwindcss: {
-      functions: ['clsx', 'cn', 'cva', 'tw'],
+      functions: ['cn', 'cva', 'clsx', 'tw'],
       stylesheet: 'resources/css/app.css',
     },
   },
