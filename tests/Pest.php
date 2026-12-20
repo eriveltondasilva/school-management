@@ -96,6 +96,12 @@ function expectCheckViolation(callable $statement, ?string $constraint = null): 
     expectDatabaseRejection('23514', $statement, $constraint);
 }
 
+// ON DELETE RESTRICT (restrictOnDelete) reports 23001, not the 23503 of an insert that breaks a foreign key.
+function expectRestrictViolation(callable $statement): void
+{
+    expectDatabaseRejection('23001', $statement);
+}
+
 function insertAcademicYear(int $teamId, array $overrides = []): int
 {
     return DB::table('academic_years')->insertGetId([
@@ -159,6 +165,50 @@ function insertClassroomSubject(int $teamId, int $classroomId, int $subjectId, a
         'classroom_id' => $classroomId,
         'subject_id' => $subjectId,
         'annual_hours' => 80,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertStudent(int $teamId, array $overrides = []): int
+{
+    return DB::table('students')->insertGetId([
+        'team_id' => $teamId,
+        'registration_number' => Str::random(12),
+        'public_token' => (string) Str::uuid(),
+        'full_name' => 'Aluno '.Str::random(8),
+        'birth_date' => '2015-05-10',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertGuardian(int $teamId, int $studentId, array $overrides = []): int
+{
+    return DB::table('guardians')->insertGetId([
+        'team_id' => $teamId,
+        'student_id' => $studentId,
+        'name' => 'Responsável '.Str::random(8),
+        'relationship' => 'Mãe',
+        'position' => 1,
+        'is_affiliation' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertEnrollment(int $teamId, int $studentId, int $classroomId, int $academicYearId, array $overrides = []): int
+{
+    return DB::table('enrollments')->insertGetId([
+        'team_id' => $teamId,
+        'student_id' => $studentId,
+        'classroom_id' => $classroomId,
+        'academic_year_id' => $academicYearId,
+        'status' => 'active',
+        'enrolled_on' => '2026-02-02',
         'created_at' => now(),
         'updated_at' => now(),
         ...$overrides,
