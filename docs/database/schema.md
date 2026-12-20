@@ -96,6 +96,36 @@ Indexes: classrooms_closed_by_index (closed_by); classrooms_grade_level_id_index
 
 Foreign keys: closed_by -> users.id (on delete: restrict, on update: no action); grade_level_id -> grade_levels.id (on delete: restrict, on update: no action); homeroom_teacher_id -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, grading_scheme_id -> grading_schemes.team_id, id (on delete: restrict, on update: no action)
 
+## enrollments
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('enrollments_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| student_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| academic_year_id | bigint | no |  | FK |
+| status | character varying(20) | no | 'active'::character varying |  |
+| enrolled_on | date | no |  |  |
+| left_on | date | yes |  |  |
+| outcome | character varying(20) | yes |  |  |
+| calculated_outcome | character varying(20) | yes |  |  |
+| failure_reason | character varying(20) | yes |  |  |
+| outcome_override_reason | text | yes |  |  |
+| outcome_override_by | bigint | yes |  | FK |
+| outcome_override_at | timestamp(0) with time zone | yes |  |  |
+| final_attendance_percentage | numeric(5,2) | yes |  |  |
+| imported_attendance_present | smallint | yes |  |  |
+| imported_attendance_total | smallint | yes |  |  |
+| origin_school_name | character varying(255) | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+| deleted_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: enrollments_active_student_year_unique (student_id, academic_year_id) UNIQUE; enrollments_outcome_override_by_index (outcome_override_by); enrollments_team_id_classroom_id_status_index (team_id, classroom_id, status); enrollments_team_id_id_unique (team_id, id) UNIQUE; enrollments_team_id_student_id_academic_year_id_index (team_id, student_id, academic_year_id)
+
+Foreign keys: outcome_override_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action)
+
 ## grade_level_subjects
 
 | Column | Type | Null | Default | Key |
@@ -169,6 +199,26 @@ Indexes: grading_schemes_team_id_id_unique (team_id, id) UNIQUE; grading_schemes
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 
+## guardians
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('guardians_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| student_id | bigint | no |  | FK |
+| name | character varying(255) | no |  |  |
+| relationship | character varying(60) | no |  |  |
+| phone | text | yes |  |  |
+| cpf | text | yes |  |  |
+| position | smallint | no |  |  |
+| is_affiliation | boolean | no | false |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: guardians_affiliation_position_unique (student_id, position) UNIQUE; guardians_team_id_student_id_index (team_id, student_id)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action)
+
 ## passkeys
 
 | Column | Type | Null | Default | Key |
@@ -220,6 +270,30 @@ Foreign keys: calendar_event_id -> calendar_events.id (on delete: restrict, on u
 | updated_at | timestamp(0) with time zone | yes |  |  |
 
 Indexes: school_signatories_team_id_is_active_index (team_id, is_active)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## students
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('students_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| registration_number | character varying(30) | no |  |  |
+| public_token | uuid | no |  |  |
+| full_name | character varying(255) | no |  |  |
+| birth_date | date | no |  |  |
+| birthplace_city | character varying(255) | yes |  |  |
+| birthplace_state | character(2) | yes |  |  |
+| nationality | character varying(60) | yes |  |  |
+| birth_certificate_number | text | yes |  |  |
+| cpf | text | yes |  |  |
+| cpf_hash | character(64) | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+| deleted_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: students_full_name_search_index (immutable_unaccent(full_name::text)); students_public_token_unique (public_token) UNIQUE; students_team_id_cpf_hash_unique (team_id, cpf_hash) UNIQUE; students_team_id_full_name_index (team_id, full_name); students_team_id_id_unique (team_id, id) UNIQUE; students_team_id_registration_number_unique (team_id, registration_number) UNIQUE
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 

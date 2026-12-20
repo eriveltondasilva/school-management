@@ -96,6 +96,38 @@ Table classrooms {
   }
 }
 
+Table enrollments {
+  id bigint [pk, default: `nextval('enrollments_id_seq'::regclass)`]
+  team_id bigint [not null]
+  student_id bigint [not null]
+  classroom_id bigint [not null]
+  academic_year_id bigint [not null]
+  status "character varying(20)" [not null, default: 'active']
+  enrolled_on date [not null]
+  left_on date
+  outcome "character varying(20)"
+  calculated_outcome "character varying(20)"
+  failure_reason "character varying(20)"
+  outcome_override_reason text
+  outcome_override_by bigint
+  outcome_override_at "timestamp(0) with time zone"
+  final_attendance_percentage "numeric(5,2)"
+  imported_attendance_present smallint
+  imported_attendance_total smallint
+  origin_school_name "character varying(255)"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+  deleted_at "timestamp(0) with time zone"
+
+  indexes {
+    (student_id, academic_year_id) [unique]
+    outcome_override_by
+    (team_id, classroom_id, status)
+    (team_id, id) [unique]
+    (team_id, student_id, academic_year_id)
+  }
+}
+
 Table grade_level_subjects {
   id bigint [pk, default: `nextval('grade_level_subjects_id_seq'::regclass)`]
   team_id bigint [not null]
@@ -169,6 +201,25 @@ Table grading_schemes {
   }
 }
 
+Table guardians {
+  id bigint [pk, default: `nextval('guardians_id_seq'::regclass)`]
+  team_id bigint [not null]
+  student_id bigint [not null]
+  name "character varying(255)" [not null]
+  relationship "character varying(60)" [not null]
+  phone text
+  cpf text
+  position smallint [not null]
+  is_affiliation boolean [not null, default: false]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (student_id, position) [unique]
+    (team_id, student_id)
+  }
+}
+
 Table passkeys {
   id bigint [pk, default: `nextval('passkeys_id_seq'::regclass)`]
   user_id bigint [not null]
@@ -218,6 +269,33 @@ Table school_signatories {
 
   indexes {
     (team_id, is_active)
+  }
+}
+
+Table students {
+  id bigint [pk, default: `nextval('students_id_seq'::regclass)`]
+  team_id bigint [not null]
+  registration_number "character varying(30)" [not null]
+  public_token uuid [not null]
+  full_name "character varying(255)" [not null]
+  birth_date date [not null]
+  birthplace_city "character varying(255)"
+  birthplace_state character(2)
+  nationality "character varying(60)"
+  birth_certificate_number text
+  cpf text
+  cpf_hash character(64)
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+  deleted_at "timestamp(0) with time zone"
+
+  indexes {
+    `immutable_unaccent(full_name::text)`
+    public_token [unique]
+    (team_id, cpf_hash) [unique]
+    (team_id, full_name)
+    (team_id, id) [unique]
+    (team_id, registration_number) [unique]
   }
 }
 
@@ -367,6 +445,14 @@ Ref: classrooms.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: classrooms.(team_id, grading_scheme_id) > grading_schemes.(team_id, id)
 
+Ref: enrollments.outcome_override_by > users.id
+
+Ref: enrollments.team_id > teams.id
+
+Ref: enrollments.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
+
+Ref: enrollments.(team_id, student_id) > students.(team_id, id)
+
 Ref: grade_level_subjects.grade_level_id > grade_levels.id
 
 Ref: grade_level_subjects.team_id > teams.id
@@ -379,6 +465,10 @@ Ref: grading_scheme_concepts.(team_id, grading_scheme_id) > grading_schemes.(tea
 
 Ref: grading_schemes.team_id > teams.id
 
+Ref: guardians.team_id > teams.id
+
+Ref: guardians.(team_id, student_id) > students.(team_id, id)
+
 Ref: passkeys.user_id > users.id
 
 Ref: school_days.calendar_event_id > calendar_events.id
@@ -390,6 +480,8 @@ Ref: school_days.(team_id, academic_year_id) > academic_years.(team_id, id)
 Ref: school_days.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
 
 Ref: school_signatories.team_id > teams.id
+
+Ref: students.team_id > teams.id
 
 Ref: subjects.team_id > teams.id
 
