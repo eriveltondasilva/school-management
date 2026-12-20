@@ -2,11 +2,11 @@
 
 ## Alunos e responsáveis
 
-- `students`: full_name, birth_date, birthplace_city, birthplace_state, nationality, birth_certificate_number, cpf (opcional), registration_number (matrícula interna), public_token (unique, indexado). Soft deletes. Unique `(team_id, registration_number)`.
+- `students`: full_name, birth_date, birthplace_city, birthplace_state, nationality, birth_certificate_number, cpf (opcional), registration_number (matrícula interna), public_token (unique, indexado). Soft deletes. Unique `(team_id, registration_number)`. `birthplace_city`, `birthplace_state` (char 2) e `nationality` são nullable (a emissão do histórico valida). `cpf` e `cpf_hash` ficam nulos ou preenchidos juntos (CHECK).
 - Colunas com cast `encrypted` (documentos, CPF, telefone) são `text` e perdem busca e unique. CPF duplicado: coluna `cpf_hash` (HMAC) com unique parcial por team.
-- Busca por nome sem acento: `unaccent` + `pg_trgm`.
+- Busca por nome sem acento: índice GIN (`gin_trgm_ops`) sobre `immutable_unaccent(full_name)`, wrapper IMMUTABLE de `unaccent` (que é STABLE e não entra em índice). A consulta usa a mesma expressão: `immutable_unaccent(full_name) ILIKE immutable_unaccent(?)`. Esse índice não leva `team_id` (exceção à regra de índices do 01).
 - Aluno com matrícula não pode ser apagado (histórico de guarda permanente).
-- `guardians` (student, name, relationship, phone, cpf opcional, position, is_affiliation). No máximo 2 por aluno com `is_affiliation = true`: índice único parcial `(student_id, position) WHERE is_affiliation` e CHECK `NOT is_affiliation OR position IN (1, 2)`. A filiação do histórico vem deles. Serve também como contato de emergência.
+- `guardians` (student, name, relationship, phone, cpf opcional, position, is_affiliation). No máximo 2 por aluno com `is_affiliation = true`: índice único parcial `(student_id, position) WHERE is_affiliation` e CHECK `NOT is_affiliation OR position IN (1, 2)`. A filiação do histórico vem deles. Serve também como contato de emergência. `relationship` é texto livre (60). `phone` e `cpf` são criptografados (`text`). Sem hash de CPF (o mesmo responsável aparece em irmãos) e sem soft delete.
 
 ## Período letivo e calendário
 
@@ -66,8 +66,8 @@
 - `enrollments`: student, classroom, `academic_year_id` (denormalizado), status (active | transferred | dropped | changed_classroom), enrolled_on, left_on, outcome, calculated_outcome, failure_reason, outcome_override_*, final_attendance_percentage, imported_attendance_present/total, `origin_school_name`, soft deletes.
 - Não é apagada: encerra-se por status. `transferred` = saída da escola.
 - Índice único parcial `(student_id, academic_year_id) WHERE status = 'active' AND deleted_at IS NULL`. FK composta `(team_id, academic_year_id, classroom_id)` trava a coluna denormalizada.
-- CHECKs: `left_on >= enrolled_on`; `outcome`, `calculated_outcome` e `failure_reason` nulos quando o status não for `active`.
-- Índices: `(classroom_id, status)` e `(student_id, academic_year_id)`.
+- CHECKs: `left_on >= enrolled_on`; `outcome`, `calculated_outcome` e `failure_reason` nulos quando o status não for `active`; `outcome_override_*` (reason, by e at) os três juntos ou nenhum; `final_attendance_percentage` entre 0 e 100; `imported_attendance_present/total` os dois juntos, com `present <= total`.
+- Índices: `(team_id, classroom_id, status)` e `(team_id, student_id, academic_year_id)` (prefixo `team_id`, regra do 01).
 - Nota só em avaliações dentro do período de matrícula; frequência calculada nesse intervalo; quem saiu não aparece em novas chamadas e lançamentos.
 - **Troca de turma:** só entre turmas da mesma série, mesmo esquema, mesmo `attendance_mode` e matrizes compatíveis (validado). Encerra a matrícula antiga com `left_on` = véspera do `enrolled_on` da nova (cada dia pertence a uma só matrícula). Copia `period_results` fechados com `source = carried_over`, preservando a procedência em `original_source`. Frequência soma por aluno. Avaliações parciais de período aberto não migram (a tela avisa).
 - **Escola anterior:** `period_results` com `source = imported` (já fechadas; admin informa a nota equivalente por período/disciplina), `imported_by` e `enrollments.origin_school_name` (obrigatório quando houver `imported`). Frequência anterior na unidade da turma atual (dias ou aulas), em `imported_attendance_present/total`.

@@ -45,6 +45,7 @@
 - **`pending`:** após o fechamento, aluno com algum período sem resultado (calculado, importado, copiado ou dispensado). Não trava a turma, mas o aluno não gera histórico até o admin resolver (importar, dispensar ou recalcular só ele).
 - **`exempt`:** `period_results.source = exempt`, para matrícula tardia. Sai da média anual, que usa só os períodos com resultado, mantendo os pesos relativos.
 - Aprovado = frequência ≥ mínimo (comparação bruta, ver 03) E todas as disciplinas que contam para aprovação ≥ mínima. Sem dependência/progressão parcial. `failure_reason` (attendance | grades | both) para boletim e histórico.
+- Valores: `outcome` e `calculated_outcome` ∈ `approved | failed | pending` (enum `EnrollmentOutcome`); `failure_reason` ∈ `attendance | grades | both` (enum `FailureReason`).
 - **Sobrescrita pelo admin:** motivo obrigatório (`outcome_override_reason`, `_by`, `_at`, os três juntos ou nenhum). `calculated_outcome` é preservado; `outcome` é o efetivo. Não há conselho de classe.
 - **Reabrir período** (admin, ano aberto): descarta os `calculated`, mantém `imported`, `carried_over` e `exempt`, recalcula ao fechar de novo. Conceito volta a rascunho, mantendo o valor. Ao fechar de novo, as cópias `carried_over` são atualizadas na mesma transação (a cópia nunca é editada direto). Enquanto reaberto, o período some do boletim e da rota pública.
 - **Reabrir ano:** descarta `subject_results`, `outcome` e a sobrescrita (pede confirmação; snapshot do descartado em `audit_logs`).
