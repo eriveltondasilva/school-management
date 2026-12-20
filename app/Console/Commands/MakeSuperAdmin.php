@@ -12,7 +12,10 @@ use Illuminate\Validation\Rules\Password;
 
 final class MakeSuperAdmin extends Command
 {
-    protected $signature = 'app:make-super-admin {email : E-mail of the user}';
+    protected $signature = 'app:make-super-admin
+    {email : E-mail of the user}
+    {--name= : Name of the new user (skips the prompt)}
+    {--password= : Password of the new user (skips the prompt, development only)}';
 
     protected $description = 'Create a super admin, or promote an existing user to super admin';
 
@@ -47,8 +50,14 @@ final class MakeSuperAdmin extends Command
 
     private function createUser(string $email): int
     {
-        $name = (string) $this->ask('Name');
-        $password = (string) $this->secret('Password');
+        if ($this->option('password') !== null && app()->isProduction()) {
+            $this->components->error('The --password option is not allowed in production.');
+
+            return self::FAILURE;
+        }
+
+        $name = (string) ($this->option('name') ?? $this->ask('Name'));
+        $password = (string) ($this->option('password') ?? $this->secret('Password'));
 
         $validator = Validator::make(
             ['name' => $name, 'email' => $email, 'password' => $password],

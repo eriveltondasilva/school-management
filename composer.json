@@ -80,7 +80,7 @@
         "lint": "pint --parallel --test",
         "lint:fix": "pint --parallel",
         "types": "phpstan analyse --memory-limit=2G",
-        "types:coverage": "pest --type-coverage --min=100",
+        "types:coverage": "pest --type-coverage --min=100 --compact",
 
         "test": [
             "@php artisan config:clear",
@@ -109,6 +109,11 @@
             "@check",
             "@security"
         ],
+        "dev:admin": "@php artisan app:make-super-admin admin@example.com --name=Admin --password=Password-1234",
+        "db:fresh": [
+            "@php artisan migrate:fresh --ansi",
+            "@dev:admin"
+        ],
         "db:schema": [
             "@php artisan migrate --ansi",
             "@php artisan truss:export --format=dbml --output=docs/database/schema.dbml --ansi",
@@ -133,7 +138,9 @@
         "check": "Backend gate: lint, types, type coverage and tests.",
         "ci": "Full pipeline: Wayfinder, frontend checks, backend gate and security audit.",
         "db:schema": "Migrate the dev database and regenerate docs/database/schema.*.",
-        "stage:done": "Close a migrations stage: db:schema, lint:fix and check."
+        "stage:done": "Close a migrations stage: db:schema, lint:fix and check.",
+        "dev:admin": "Create (or promote) the development super admin.",
+        "db:fresh": "Recreate the dev database and the development super admin."
     },
     "extra": {
         "laravel": {
