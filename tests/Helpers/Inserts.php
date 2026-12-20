@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/*
+| Raw inserts for the constraint tests.
+|
+| The rows are inserted with the query builder on purpose: these tests check what PostgreSQL
+| enforces, so no model, factory or Action may stand between the test and the constraint.
+| Each helper returns the id and accepts overrides that win over its defaults.
+*/
+
+function insertAcademicYear(int $teamId, array $overrides = []): int
+{
+    return DB::table('academic_years')->insertGetId([
+        'team_id' => $teamId,
+        'year' => 2026,
+        'start_date' => '2026-02-01',
+        'end_date' => '2026-12-15',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertSubject(int $teamId, array $overrides = []): int
+{
+    return DB::table('subjects')->insertGetId([
+        'team_id' => $teamId,
+        'name' => 'Subject '.Str::random(8),
+        'curriculum_part' => 'base_nacional',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertGradingScheme(int $teamId, array $overrides = []): int
+{
+    return DB::table('grading_schemes')->insertGetId([
+        'team_id' => $teamId,
+        'name' => 'Scheme '.Str::random(8),
+        'type' => 'numeric',
+        'scale_min' => 0,
+        'scale_max' => 10,
+        'passing_score' => 6,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertClassroom(int $teamId, int $academicYearId, array $overrides = []): int
+{
+    return DB::table('classrooms')->insertGetId([
+        'team_id' => $teamId,
+        'academic_year_id' => $academicYearId,
+        'grade_level_id' => DB::table('grade_levels')->orderBy('position')->value('id'),
+        'name' => 'Turma '.Str::random(8),
+        'shift' => 'morning',
+        'grading_scheme_id' => $overrides['grading_scheme_id'] ?? insertGradingScheme($teamId),
+        'attendance_mode' => 'per_lesson',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertClassroomSubject(int $teamId, int $classroomId, int $subjectId, array $overrides = []): int
+{
+    return DB::table('classroom_subjects')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'subject_id' => $subjectId,
+        'annual_hours' => 80,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertStudent(int $teamId, array $overrides = []): int
+{
+    return DB::table('students')->insertGetId([
+        'team_id' => $teamId,
+        'registration_number' => Str::random(12),
+        'public_token' => (string) Str::uuid(),
+        'full_name' => 'Aluno '.Str::random(8),
+        'birth_date' => '2015-05-10',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertGuardian(int $teamId, int $studentId, array $overrides = []): int
+{
+    return DB::table('guardians')->insertGetId([
+        'team_id' => $teamId,
+        'student_id' => $studentId,
+        'name' => 'Responsável '.Str::random(8),
+        'relationship' => 'Mãe',
+        'position' => 1,
+        'is_affiliation' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertEnrollment(int $teamId, int $studentId, int $classroomId, int $academicYearId, array $overrides = []): int
+{
+    return DB::table('enrollments')->insertGetId([
+        'team_id' => $teamId,
+        'student_id' => $studentId,
+        'classroom_id' => $classroomId,
+        'academic_year_id' => $academicYearId,
+        'status' => 'active',
+        'enrolled_on' => '2026-02-02',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
