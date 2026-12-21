@@ -70,6 +70,23 @@ Table classroom_subjects {
   }
 }
 
+Table classroom_timetables {
+  id bigint [pk, default: `nextval('classroom_timetables_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  valid_from date [not null]
+  valid_until date
+  created_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    created_by
+    (classroom_id, `daterange(valid_from, valid_until, '[]'::text)`)
+    (team_id, classroom_id, id) [unique]
+  }
+}
+
 Table classrooms {
   id bigint [pk, default: `nextval('classrooms_id_seq'::regclass)`]
   team_id bigint [not null]
@@ -217,6 +234,46 @@ Table guardians {
   indexes {
     (student_id, position) [unique]
     (team_id, student_id)
+  }
+}
+
+Table lesson_exceptions {
+  id bigint [pk, default: `nextval('lesson_exceptions_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  date date [not null]
+  subject_id bigint [not null]
+  lesson_number smallint [not null]
+  type "character varying(20)" [not null]
+  substitute_user_id bigint
+  reason "character varying(255)"
+  created_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    created_by
+    (classroom_id, date, subject_id, lesson_number) [unique]
+    substitute_user_id
+    (team_id, classroom_id, date)
+    (team_id, classroom_id, subject_id)
+    (team_id, substitute_user_id, date)
+  }
+}
+
+Table lesson_slots {
+  id bigint [pk, default: `nextval('lesson_slots_id_seq'::regclass)`]
+  team_id bigint [not null]
+  shift "character varying(20)" [not null]
+  lesson_number smallint [not null]
+  starts_at "time(0) without time zone" [not null]
+  ends_at "time(0) without time zone" [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, id) [unique]
+    (team_id, shift, lesson_number) [unique]
   }
 }
 
@@ -392,6 +449,24 @@ Table teams {
   }
 }
 
+Table timetable_entries {
+  id bigint [pk, default: `nextval('timetable_entries_id_seq'::regclass)`]
+  team_id bigint [not null]
+  timetable_id bigint [not null]
+  classroom_id bigint [not null]
+  weekday smallint [not null]
+  lesson_slot_id bigint [not null]
+  subject_id bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, classroom_id, subject_id)
+    (team_id, lesson_slot_id)
+    (timetable_id, weekday, lesson_slot_id) [unique]
+  }
+}
+
 Table users {
   id bigint [pk, default: `nextval('users_id_seq'::regclass)`]
   name "character varying(255)" [not null]
@@ -433,6 +508,12 @@ Ref: classroom_subjects.(team_id, classroom_id) > classrooms.(team_id, id)
 
 Ref: classroom_subjects.(team_id, subject_id) > subjects.(team_id, id)
 
+Ref: classroom_timetables.created_by > users.id
+
+Ref: classroom_timetables.team_id > teams.id
+
+Ref: classroom_timetables.(team_id, classroom_id) > classrooms.(team_id, id)
+
 Ref: classrooms.closed_by > users.id
 
 Ref: classrooms.grade_level_id > grade_levels.id
@@ -469,6 +550,16 @@ Ref: guardians.team_id > teams.id
 
 Ref: guardians.(team_id, student_id) > students.(team_id, id)
 
+Ref: lesson_exceptions.created_by > users.id
+
+Ref: lesson_exceptions.substitute_user_id > users.id
+
+Ref: lesson_exceptions.team_id > teams.id
+
+Ref: lesson_exceptions.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
+
+Ref: lesson_slots.team_id > teams.id
+
 Ref: passkeys.user_id > users.id
 
 Ref: school_days.calendar_event_id > calendar_events.id
@@ -498,5 +589,13 @@ Ref: team_invitations.team_id > teams.id
 Ref: team_members.team_id > teams.id
 
 Ref: team_members.user_id > users.id
+
+Ref: timetable_entries.team_id > teams.id
+
+Ref: timetable_entries.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
+
+Ref: timetable_entries.(team_id, classroom_id, timetable_id) > classroom_timetables.(team_id, classroom_id, id)
+
+Ref: timetable_entries.(team_id, lesson_slot_id) > lesson_slots.(team_id, id)
 
 Ref: users.current_team_id > teams.id

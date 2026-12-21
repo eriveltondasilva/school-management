@@ -74,6 +74,23 @@ Indexes: classroom_subjects_team_id_classroom_id_subject_id_unique (team_id, cla
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id -> classrooms.team_id, id (on delete: restrict, on update: no action); team_id, subject_id -> subjects.team_id, id (on delete: restrict, on update: no action)
 
+## classroom_timetables
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('classroom_timetables_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| valid_from | date | no |  |  |
+| valid_until | date | yes |  |  |
+| created_by | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: classroom_timetables_created_by_index (created_by); classroom_timetables_no_overlap (classroom_id, daterange(valid_from, valid_until, '[]'::text)); classroom_timetables_team_id_classroom_id_id_unique (team_id, classroom_id, id) UNIQUE
+
+Foreign keys: created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id -> classrooms.team_id, id (on delete: restrict, on update: no action)
+
 ## classrooms
 
 | Column | Type | Null | Default | Key |
@@ -218,6 +235,44 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 Indexes: guardians_affiliation_position_unique (student_id, position) UNIQUE; guardians_team_id_student_id_index (team_id, student_id)
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action)
+
+## lesson_exceptions
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('lesson_exceptions_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| date | date | no |  |  |
+| subject_id | bigint | no |  | FK |
+| lesson_number | smallint | no |  |  |
+| type | character varying(20) | no |  |  |
+| substitute_user_id | bigint | yes |  | FK |
+| reason | character varying(255) | yes |  |  |
+| created_by | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: lesson_exceptions_created_by_index (created_by); lesson_exceptions_lesson_unique (classroom_id, date, subject_id, lesson_number) UNIQUE; lesson_exceptions_substitute_user_id_index (substitute_user_id); lesson_exceptions_team_id_classroom_id_date_index (team_id, classroom_id, date); lesson_exceptions_team_id_classroom_id_subject_id_index (team_id, classroom_id, subject_id); lesson_exceptions_team_id_substitute_user_id_date_index (team_id, substitute_user_id, date)
+
+Foreign keys: created_by -> users.id (on delete: restrict, on update: no action); substitute_user_id -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id, subject_id -> classroom_subjects.team_id, classroom_id, subject_id (on delete: restrict, on update: no action)
+
+## lesson_slots
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('lesson_slots_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| shift | character varying(20) | no |  |  |
+| lesson_number | smallint | no |  |  |
+| starts_at | time(0) without time zone | no |  |  |
+| ends_at | time(0) without time zone | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: lesson_slots_team_id_id_unique (team_id, id) UNIQUE; lesson_slots_team_id_shift_lesson_number_unique (team_id, shift, lesson_number) UNIQUE
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 
 ## passkeys
 
@@ -389,6 +444,24 @@ Foreign keys: team_id -> teams.id (on delete: cascade, on update: no action); us
 | deleted_at | timestamp(0) with time zone | yes |  |  |
 
 Indexes: teams_inep_code_unique (inep_code) UNIQUE; teams_slug_unique (slug) UNIQUE
+
+## timetable_entries
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('timetable_entries_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| timetable_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| weekday | smallint | no |  |  |
+| lesson_slot_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: timetable_entries_team_id_classroom_id_subject_id_index (team_id, classroom_id, subject_id); timetable_entries_team_id_lesson_slot_id_index (team_id, lesson_slot_id); timetable_entries_timetable_id_weekday_lesson_slot_id_unique (timetable_id, weekday, lesson_slot_id) UNIQUE
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id, subject_id -> classroom_subjects.team_id, classroom_id, subject_id (on delete: restrict, on update: no action); team_id, classroom_id, timetable_id -> classroom_timetables.team_id, classroom_id, id (on delete: restrict, on update: no action); team_id, lesson_slot_id -> lesson_slots.team_id, id (on delete: restrict, on update: no action)
 
 ## users
 
