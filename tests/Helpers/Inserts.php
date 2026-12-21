@@ -125,3 +125,77 @@ function insertEnrollment(int $teamId, int $studentId, int $classroomId, int $ac
         ...$overrides,
     ]);
 }
+
+// Incidental to the constraints under test (created_by, substitute_user_id): a user with no school.
+function insertUser(array $overrides = []): int
+{
+    return DB::table('users')->insertGetId([
+        'name' => 'Usuário '.Str::random(8),
+        'email' => Str::random(12).'@example.com',
+        'password' => 'not-a-real-hash',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertLessonSlot(int $teamId, array $overrides = []): int
+{
+    return DB::table('lesson_slots')->insertGetId([
+        'team_id' => $teamId,
+        'shift' => 'morning',
+        'lesson_number' => 1,
+        'starts_at' => '07:00:00',
+        'ends_at' => '07:50:00',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertClassroomTimetable(int $teamId, int $classroomId, array $overrides = []): int
+{
+    return DB::table('classroom_timetables')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'valid_from' => '2026-02-02',
+        'valid_until' => null,
+        'created_by' => $overrides['created_by'] ?? insertUser(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertTimetableEntry(int $teamId, int $timetableId, int $classroomId, int $lessonSlotId, int $subjectId, array $overrides = []): int
+{
+    return DB::table('timetable_entries')->insertGetId([
+        'team_id' => $teamId,
+        'timetable_id' => $timetableId,
+        'classroom_id' => $classroomId,
+        'weekday' => 1,
+        'lesson_slot_id' => $lessonSlotId,
+        'subject_id' => $subjectId,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertLessonException(int $teamId, int $classroomId, int $subjectId, array $overrides = []): int
+{
+    return DB::table('lesson_exceptions')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'date' => '2026-03-02',
+        'subject_id' => $subjectId,
+        'lesson_number' => 1,
+        'type' => 'cancelled',
+        'substitute_user_id' => null,
+        'reason' => null,
+        'created_by' => $overrides['created_by'] ?? insertUser(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
