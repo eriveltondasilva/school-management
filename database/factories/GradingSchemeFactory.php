@@ -47,6 +47,9 @@ final class GradingSchemeFactory extends Factory
             'scale_min' => null,
             'scale_max' => null,
             'passing_score' => null,
+            'averaging_method' => null,
+            'annual_method' => null,
+            'decimal_places' => null,
         ]);
     }
 }
