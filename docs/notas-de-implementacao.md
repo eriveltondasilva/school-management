@@ -23,6 +23,7 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Nas Actions de fechamento e resultado**, validar o que o banco não cobre: disciplina da matriz da turma; período do ano da turma; conceito do esquema da turma; `origin_school_name` quando houver `imported`; `subject_results` só para matrícula `active`; disciplina sem nenhuma nota válida no período (tudo `excused`) não gera linha.
 - **Próximo passo:** etapa 10 das migrations (`audit_logs`, `issued_documents`).
 - **Nas Actions de fechamento e resultado**, validar o que o banco não cobre: disciplina da matriz da turma; período do ano da turma; conceito do esquema da turma; `origin_school_name` quando houver `imported`; `subject_results` só para matrícula `active`; disciplina sem nenhuma nota válida no período (tudo `excused`) não gera linha.
+- **A decidir na Action de reabrir o ano:** o plano descarta `subject_results`, o que apaga o conceito anual escolhido pelo professor. Alternativa: conceito volta a rascunho (`closed_at` nulo), como na reabertura de período.
 
 ## Ambiente e ferramentas
 
