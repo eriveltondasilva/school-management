@@ -46,8 +46,10 @@ return new class extends Migration
                 ->on('classrooms')
                 ->restrictOnDelete();
 
-            // Target of the composite foreign keys of attendances, assessment_results and the result tables.
+            // Targets of composite foreign keys: by school (result tables), and by school and classroom
+            // (attendances and assessment_results).
             $table->unique(['team_id', 'id']);
+            $table->unique(['team_id', 'classroom_id', 'id']);
             // A student's enrollments in a year; also the index of the student foreign key.
             $table->index(['team_id', 'student_id', 'academic_year_id']);
             // Active students of a classroom; also the index of the classroom foreign key.

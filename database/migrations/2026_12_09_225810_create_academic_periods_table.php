@@ -28,6 +28,8 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->unique(['academic_year_id', 'position']);
+            // Target of the composite foreign keys that point to a period.
+            $table->unique(['team_id', 'id']);
             $table->index(['team_id', 'academic_year_id']);
         });
 

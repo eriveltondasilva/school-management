@@ -27,6 +27,8 @@ return new class extends Migration
 
             $table->unique(['team_id', 'grading_scheme_id', 'position']);
             $table->unique(['team_id', 'grading_scheme_id', 'name']);
+            // Target of the composite foreign keys that point to a concept.
+            $table->unique(['team_id', 'id']);
         });
 
         DB::statement('CREATE UNIQUE INDEX grading_scheme_concepts_threshold_unique ON grading_scheme_concepts (team_id, grading_scheme_id) WHERE is_passing_threshold');
