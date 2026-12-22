@@ -14,6 +14,7 @@ Table academic_periods {
     (academic_year_id, position) [unique]
     (academic_year_id, `daterange(start_date, end_date, '[]'::text)`)
     (team_id, academic_year_id)
+    (team_id, id) [unique]
   }
 }
 
@@ -29,6 +30,74 @@ Table academic_years {
   indexes {
     (team_id, id) [unique]
     (team_id, year) [unique]
+  }
+}
+
+Table assessment_results {
+  id bigint [pk, default: `nextval('assessment_results_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  assessment_id bigint [not null]
+  enrollment_id bigint [not null]
+  score "numeric(5,2)"
+  concept_id bigint
+  excused boolean [not null, default: false]
+  recorded_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (assessment_id, enrollment_id) [unique]
+    recorded_by
+    (team_id, concept_id)
+    (team_id, enrollment_id)
+  }
+}
+
+Table assessments {
+  id bigint [pk, default: `nextval('assessments_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  subject_id bigint [not null]
+  academic_period_id bigint
+  date date [not null]
+  weight "numeric(5,2)" [not null, default: '1']
+  type "character varying(20)" [not null, default: 'regular']
+  created_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    created_by
+    (team_id, classroom_id, subject_id) [unique]
+    (team_id, classroom_id, subject_id, academic_period_id) [unique]
+    (team_id, academic_period_id)
+    (team_id, classroom_id, id) [unique]
+    (team_id, classroom_id, subject_id, academic_period_id)
+  }
+}
+
+Table attendances {
+  id bigint [pk, default: `nextval('attendances_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  enrollment_id bigint [not null]
+  date date [not null]
+  status "character varying(20)" [not null]
+  justified_reason "character varying(20)"
+  subject_id bigint
+  lesson_number smallint
+  recorded_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (enrollment_id, date) [unique]
+    (enrollment_id, date, lesson_number) [unique]
+    recorded_by
+    (team_id, classroom_id, date)
+    (team_id, classroom_id, subject_id)
+    (team_id, enrollment_id, date)
   }
 }
 
@@ -139,6 +208,7 @@ Table enrollments {
   indexes {
     (student_id, academic_year_id) [unique]
     outcome_override_by
+    (team_id, classroom_id, id) [unique]
     (team_id, classroom_id, status)
     (team_id, id) [unique]
     (team_id, student_id, academic_year_id)
@@ -188,6 +258,7 @@ Table grading_scheme_concepts {
   indexes {
     (team_id, grading_scheme_id, name) [unique]
     (team_id, grading_scheme_id, position) [unique]
+    (team_id, id) [unique]
     (team_id, grading_scheme_id) [unique]
   }
 }
@@ -493,6 +564,32 @@ Ref: academic_periods.team_id > teams.id
 Ref: academic_periods.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: academic_years.team_id > teams.id
+
+Ref: assessment_results.recorded_by > users.id
+
+Ref: assessment_results.team_id > teams.id
+
+Ref: assessment_results.(team_id, classroom_id, assessment_id) > assessments.(team_id, classroom_id, id)
+
+Ref: assessment_results.(team_id, classroom_id, enrollment_id) > enrollments.(team_id, classroom_id, id)
+
+Ref: assessment_results.(team_id, concept_id) > grading_scheme_concepts.(team_id, id)
+
+Ref: assessments.created_by > users.id
+
+Ref: assessments.team_id > teams.id
+
+Ref: assessments.(team_id, academic_period_id) > academic_periods.(team_id, id)
+
+Ref: assessments.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
+
+Ref: attendances.recorded_by > users.id
+
+Ref: attendances.team_id > teams.id
+
+Ref: attendances.(team_id, classroom_id, enrollment_id) > enrollments.(team_id, classroom_id, id)
+
+Ref: attendances.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
 
 Ref: calendar_events.created_by > users.id
 
