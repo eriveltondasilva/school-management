@@ -123,6 +123,23 @@ Table calendar_events {
   }
 }
 
+Table classroom_period_closures {
+  id bigint [pk, default: `nextval('classroom_period_closures_id_seq'::regclass)`]
+  team_id bigint [not null]
+  classroom_id bigint [not null]
+  academic_period_id bigint [not null]
+  closed_at "timestamp(0) with time zone" [not null]
+  closed_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    closed_by
+    (team_id, classroom_id, academic_period_id) [unique]
+    (team_id, academic_period_id)
+  }
+}
+
 Table classroom_subjects {
   id bigint [pk, default: `nextval('classroom_subjects_id_seq'::regclass)`]
   team_id bigint [not null]
@@ -179,6 +196,23 @@ Table classrooms {
     (team_id, grading_scheme_id)
     (team_id, homeroom_teacher_id)
     (team_id, id) [unique]
+  }
+}
+
+Table enrollment_period_remarks {
+  id bigint [pk, default: `nextval('enrollment_period_remarks_id_seq'::regclass)`]
+  team_id bigint [not null]
+  enrollment_id bigint [not null]
+  academic_period_id bigint [not null]
+  text text [not null]
+  written_by bigint [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    (team_id, enrollment_id, academic_period_id) [unique]
+    (team_id, academic_period_id)
+    written_by
   }
 }
 
@@ -364,6 +398,34 @@ Table passkeys {
   }
 }
 
+Table period_results {
+  id bigint [pk, default: `nextval('period_results_id_seq'::regclass)`]
+  team_id bigint [not null]
+  enrollment_id bigint [not null]
+  subject_id bigint [not null]
+  academic_period_id bigint [not null]
+  source "character varying(20)" [not null]
+  original_source "character varying(20)"
+  average "numeric(5,2)"
+  recovery_score "numeric(5,2)"
+  score "numeric(5,2)"
+  concept_id bigint
+  recorded_by bigint
+  imported_by bigint
+  closed_at "timestamp(0) with time zone"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    imported_by
+    recorded_by
+    (team_id, enrollment_id, subject_id, academic_period_id) [unique]
+    (team_id, academic_period_id)
+    (team_id, concept_id)
+    (team_id, subject_id)
+  }
+}
+
 Table school_days {
   id bigint [pk, default: `nextval('school_days_id_seq'::regclass)`]
   team_id bigint [not null]
@@ -424,6 +486,28 @@ Table students {
     (team_id, full_name)
     (team_id, id) [unique]
     (team_id, registration_number) [unique]
+  }
+}
+
+Table subject_results {
+  id bigint [pk, default: `nextval('subject_results_id_seq'::regclass)`]
+  team_id bigint [not null]
+  enrollment_id bigint [not null]
+  subject_id bigint [not null]
+  annual_average "numeric(5,2)"
+  final_recovery_score "numeric(5,2)"
+  final_score "numeric(5,2)"
+  concept_id bigint
+  recorded_by bigint
+  closed_at "timestamp(0) with time zone"
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    recorded_by
+    (team_id, enrollment_id, subject_id) [unique]
+    (team_id, concept_id)
+    (team_id, subject_id)
   }
 }
 
@@ -599,6 +683,14 @@ Ref: calendar_events.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: calendar_events.(team_id, academic_year_id, classroom_id) > classrooms.(team_id, academic_year_id, id)
 
+Ref: classroom_period_closures.closed_by > users.id
+
+Ref: classroom_period_closures.team_id > teams.id
+
+Ref: classroom_period_closures.(team_id, academic_period_id) > academic_periods.(team_id, id)
+
+Ref: classroom_period_closures.(team_id, classroom_id) > classrooms.(team_id, id)
+
 Ref: classroom_subjects.team_id > teams.id
 
 Ref: classroom_subjects.(team_id, classroom_id) > classrooms.(team_id, id)
@@ -622,6 +714,14 @@ Ref: classrooms.team_id > teams.id
 Ref: classrooms.(team_id, academic_year_id) > academic_years.(team_id, id)
 
 Ref: classrooms.(team_id, grading_scheme_id) > grading_schemes.(team_id, id)
+
+Ref: enrollment_period_remarks.team_id > teams.id
+
+Ref: enrollment_period_remarks.(team_id, academic_period_id) > academic_periods.(team_id, id)
+
+Ref: enrollment_period_remarks.(team_id, enrollment_id) > enrollments.(team_id, id)
+
+Ref: enrollment_period_remarks.written_by > users.id
 
 Ref: enrollments.outcome_override_by > users.id
 
@@ -659,6 +759,20 @@ Ref: lesson_slots.team_id > teams.id
 
 Ref: passkeys.user_id > users.id
 
+Ref: period_results.imported_by > users.id
+
+Ref: period_results.recorded_by > users.id
+
+Ref: period_results.team_id > teams.id
+
+Ref: period_results.(team_id, academic_period_id) > academic_periods.(team_id, id)
+
+Ref: period_results.(team_id, concept_id) > grading_scheme_concepts.(team_id, id)
+
+Ref: period_results.(team_id, enrollment_id) > enrollments.(team_id, id)
+
+Ref: period_results.(team_id, subject_id) > subjects.(team_id, id)
+
 Ref: school_days.calendar_event_id > calendar_events.id
 
 Ref: school_days.team_id > teams.id
@@ -670,6 +784,16 @@ Ref: school_days.(team_id, academic_year_id, classroom_id) > classrooms.(team_id
 Ref: school_signatories.team_id > teams.id
 
 Ref: students.team_id > teams.id
+
+Ref: subject_results.recorded_by > users.id
+
+Ref: subject_results.team_id > teams.id
+
+Ref: subject_results.(team_id, concept_id) > grading_scheme_concepts.(team_id, id)
+
+Ref: subject_results.(team_id, enrollment_id) > enrollments.(team_id, id)
+
+Ref: subject_results.(team_id, subject_id) > subjects.(team_id, id)
 
 Ref: subjects.team_id > teams.id
 
