@@ -118,6 +118,23 @@ Indexes: calendar_events_classroom_id_index (classroom_id); calendar_events_crea
 
 Foreign keys: created_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action)
 
+## classroom_period_closures
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('classroom_period_closures_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| classroom_id | bigint | no |  | FK |
+| academic_period_id | bigint | no |  | FK |
+| closed_at | timestamp(0) with time zone | no |  |  |
+| closed_by | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: classroom_period_closures_closed_by_index (closed_by); classroom_period_closures_period_unique (team_id, classroom_id, academic_period_id) UNIQUE; classroom_period_closures_team_id_academic_period_id_index (team_id, academic_period_id)
+
+Foreign keys: closed_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_period_id -> academic_periods.team_id, id (on delete: restrict, on update: no action); team_id, classroom_id -> classrooms.team_id, id (on delete: restrict, on update: no action)
+
 ## classroom_subjects
 
 | Column | Type | Null | Default | Key |
@@ -173,6 +190,23 @@ Foreign keys: created_by -> users.id (on delete: restrict, on update: no action)
 Indexes: classrooms_closed_by_index (closed_by); classrooms_grade_level_id_index (grade_level_id); classrooms_team_id_academic_year_id_id_unique (team_id, academic_year_id, id) UNIQUE; classrooms_team_id_academic_year_id_name_unique (team_id, academic_year_id, name) UNIQUE; classrooms_team_id_grading_scheme_id_index (team_id, grading_scheme_id); classrooms_team_id_homeroom_teacher_id_index (team_id, homeroom_teacher_id); classrooms_team_id_id_unique (team_id, id) UNIQUE
 
 Foreign keys: closed_by -> users.id (on delete: restrict, on update: no action); grade_level_id -> grade_levels.id (on delete: restrict, on update: no action); homeroom_teacher_id -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id -> academic_years.team_id, id (on delete: restrict, on update: no action); team_id, grading_scheme_id -> grading_schemes.team_id, id (on delete: restrict, on update: no action)
+
+## enrollment_period_remarks
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('enrollment_period_remarks_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| enrollment_id | bigint | no |  | FK |
+| academic_period_id | bigint | no |  | FK |
+| text | text | no |  |  |
+| written_by | bigint | no |  | FK |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: enrollment_period_remarks_period_unique (team_id, enrollment_id, academic_period_id) UNIQUE; enrollment_period_remarks_team_id_academic_period_id_index (team_id, academic_period_id); enrollment_period_remarks_written_by_index (written_by)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_period_id -> academic_periods.team_id, id (on delete: restrict, on update: no action); team_id, enrollment_id -> enrollments.team_id, id (on delete: restrict, on update: no action); written_by -> users.id (on delete: restrict, on update: no action)
 
 ## enrollments
 
@@ -352,6 +386,31 @@ Indexes: passkeys_credential_id_unique (credential_id) UNIQUE; passkeys_user_id_
 
 Foreign keys: user_id -> users.id (on delete: cascade, on update: no action)
 
+## period_results
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('period_results_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| enrollment_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| academic_period_id | bigint | no |  | FK |
+| source | character varying(20) | no |  |  |
+| original_source | character varying(20) | yes |  |  |
+| average | numeric(5,2) | yes |  |  |
+| recovery_score | numeric(5,2) | yes |  |  |
+| score | numeric(5,2) | yes |  |  |
+| concept_id | bigint | yes |  | FK |
+| recorded_by | bigint | yes |  | FK |
+| imported_by | bigint | yes |  | FK |
+| closed_at | timestamp(0) with time zone | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: period_results_imported_by_index (imported_by); period_results_recorded_by_index (recorded_by); period_results_student_subject_period_unique (team_id, enrollment_id, subject_id, academic_period_id) UNIQUE; period_results_team_id_academic_period_id_index (team_id, academic_period_id); period_results_team_id_concept_id_index (team_id, concept_id); period_results_team_id_subject_id_index (team_id, subject_id)
+
+Foreign keys: imported_by -> users.id (on delete: restrict, on update: no action); recorded_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_period_id -> academic_periods.team_id, id (on delete: restrict, on update: no action); team_id, concept_id -> grading_scheme_concepts.team_id, id (on delete: restrict, on update: no action); team_id, enrollment_id -> enrollments.team_id, id (on delete: restrict, on update: no action); team_id, subject_id -> subjects.team_id, id (on delete: restrict, on update: no action)
+
 ## school_days
 
 | Column | Type | Null | Default | Key |
@@ -412,6 +471,27 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 Indexes: students_full_name_search_index (immutable_unaccent(full_name::text)); students_public_token_unique (public_token) UNIQUE; students_team_id_cpf_hash_unique (team_id, cpf_hash) UNIQUE; students_team_id_full_name_index (team_id, full_name); students_team_id_id_unique (team_id, id) UNIQUE; students_team_id_registration_number_unique (team_id, registration_number) UNIQUE
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
+
+## subject_results
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('subject_results_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| enrollment_id | bigint | no |  | FK |
+| subject_id | bigint | no |  | FK |
+| annual_average | numeric(5,2) | yes |  |  |
+| final_recovery_score | numeric(5,2) | yes |  |  |
+| final_score | numeric(5,2) | yes |  |  |
+| concept_id | bigint | yes |  | FK |
+| recorded_by | bigint | yes |  | FK |
+| closed_at | timestamp(0) with time zone | yes |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: subject_results_recorded_by_index (recorded_by); subject_results_student_subject_unique (team_id, enrollment_id, subject_id) UNIQUE; subject_results_team_id_concept_id_index (team_id, concept_id); subject_results_team_id_subject_id_index (team_id, subject_id)
+
+Foreign keys: recorded_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, concept_id -> grading_scheme_concepts.team_id, id (on delete: restrict, on update: no action); team_id, enrollment_id -> enrollments.team_id, id (on delete: restrict, on update: no action); team_id, subject_id -> subjects.team_id, id (on delete: restrict, on update: no action)
 
 ## subjects
 

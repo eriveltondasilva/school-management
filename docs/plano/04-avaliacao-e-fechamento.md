@@ -9,7 +9,7 @@
 - CHECKs: numérico exige escala (`scale_min < scale_max`) e `passing_score` dentro dela; conceito exige os três nulos. Numérico com recuperação ligada exige o método. A Action exige que esquema de conceito tenha conceitos e exatamente um limiar, conceito exige também `averaging_method`, `annual_method` e `decimal_places` nulos, e numérico exige os três preenchidos.
 - Cada turma aponta para um esquema. Mudar o sistema de notas = esquema novo para turmas novas.
 - Tipo, escala e conceitos travam na primeira avaliação lançada em qualquer turma que usa o esquema; o restante, no primeiro fechamento. Para mudar: duplicar e ajustar.
-- Conceito: o professor escolhe o conceito do período (rascunho em `period_results`, `closed_at` nulo, que o fechamento trava) e do ano. `annual_method` e recuperação só valem para numérico. No conceito, as flags de recuperação ficam desligadas e os métodos, nulos.
+- Conceito: o professor escolhe o conceito do período (rascunho em `period_results`) e do ano (rascunho em `subject_results`), ambos com `closed_at` nulo, que o fechamento trava. `recorded_by` guarda quem escolheu. `annual_method` e recuperação só valem para numérico. No conceito, as flags de recuperação ficam desligadas e os métodos, nulos.
 - `decimal_places` é só a escala de arredondamento das notas numéricas. A frequência não o usa (comparação bruta, exibição truncada).
 
 ## Avaliações e notas
@@ -40,6 +40,7 @@
 - Fechar o período roda síncrono, em transação com `lockForUpdate` na turma. As Actions de lançamento checam o fechamento na mesma transação. Antes de confirmar, a tela mostra uma prévia (ex.: "12 aprovados, 3 reprovados, 2 pendentes").
 - **Bloqueiam o período:** nota pendente, chamada pendente (ver 03) e recuperação pendente de elegível.
 - Fechar o período grava `period_results` (média, recuperação, nota final ou conceito) com `source = calculated`.
+- Colunas: `period_results` usa `average`, `recovery_score`, `score` ou `concept_id`; `subject_results` usa `annual_average`, `final_recovery_score`, `final_score` ou `concept_id`. Só rascunho de conceito tem `closed_at` nulo. Em `carried_over`, as regras de preenchimento seguem o `original_source`.
 - O ano só fecha com todos os períodos fechados. Fechar o ano grava `subject_results` (enrollment, subject, annual_average, final_recovery_score, final_score ou concept_id) e congela `final_attendance_percentage`, `outcome` e `failure_reason`.
 - Só a matrícula `active` entra no fechamento (a última, em caso de troca de turma, consolidando os `carried_over`). dropped, transferred e changed_classroom ficam com `outcome` nulo.
 - **`pending`:** após o fechamento, aluno com algum período sem resultado (calculado, importado, copiado ou dispensado). Não trava a turma, mas o aluno não gera histórico até o admin resolver (importar, dispensar ou recalcular só ele).
