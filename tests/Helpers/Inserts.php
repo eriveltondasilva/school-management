@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Team;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,21 @@ function insertAcademicYear(int $teamId, array $overrides = []): int
         'year' => 2026,
         'start_date' => '2026-02-01',
         'end_date' => '2026-12-15',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertAcademicPeriod(int $teamId, int $academicYearId, array $overrides = []): int
+{
+    return DB::table('academic_periods')->insertGetId([
+        'team_id' => $teamId,
+        'academic_year_id' => $academicYearId,
+        'name' => '1º bimestre',
+        'start_date' => '2026-02-01',
+        'end_date' => '2026-04-30',
+        'position' => 1,
         'created_at' => now(),
         'updated_at' => now(),
         ...$overrides,
@@ -47,6 +63,19 @@ function insertGradingScheme(int $teamId, array $overrides = []): int
         'scale_min' => 0,
         'scale_max' => 10,
         'passing_score' => 6,
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertSchemeConcept(int $teamId, int $gradingSchemeId, array $overrides = []): int
+{
+    return DB::table('grading_scheme_concepts')->insertGetId([
+        'team_id' => $teamId,
+        'grading_scheme_id' => $gradingSchemeId,
+        'name' => 'Conceito '.Str::random(8),
+        'position' => 1,
         'created_at' => now(),
         'updated_at' => now(),
         ...$overrides,
@@ -198,4 +227,63 @@ function insertLessonException(int $teamId, int $classroomId, int $subjectId, ar
         'updated_at' => now(),
         ...$overrides,
     ]);
+}
+
+function insertAttendance(int $teamId, int $classroomId, int $enrollmentId, array $overrides = []): int
+{
+    return DB::table('attendances')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'enrollment_id' => $enrollmentId,
+        'date' => '2026-03-02',
+        'status' => 'present',
+        'recorded_by' => $overrides['recorded_by'] ?? insertUser(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertAssessment(int $teamId, int $classroomId, int $subjectId, ?int $academicPeriodId, array $overrides = []): int
+{
+    return DB::table('assessments')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'subject_id' => $subjectId,
+        'academic_period_id' => $academicPeriodId,
+        'date' => '2026-03-02',
+        'type' => 'regular',
+        'created_by' => $overrides['created_by'] ?? insertUser(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+function insertAssessmentResult(int $teamId, int $classroomId, int $assessmentId, int $enrollmentId, array $overrides = []): int
+{
+    return DB::table('assessment_results')->insertGetId([
+        'team_id' => $teamId,
+        'classroom_id' => $classroomId,
+        'assessment_id' => $assessmentId,
+        'enrollment_id' => $enrollmentId,
+        'recorded_by' => $overrides['recorded_by'] ?? insertUser(),
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+// A school with one classroom, one of its subjects, one period and one enrolled student.
+function insertClassroomScenario(): array
+{
+    $teamId = Team::factory()->create()->id;
+    $academicYearId = insertAcademicYear($teamId);
+    $classroomId = insertClassroom($teamId, $academicYearId);
+    $subjectId = insertSubject($teamId);
+    insertClassroomSubject($teamId, $classroomId, $subjectId);
+    $enrollmentId = insertEnrollment($teamId, insertStudent($teamId), $classroomId, $academicYearId);
+    $periodId = insertAcademicPeriod($teamId, $academicYearId);
+
+    return compact('teamId', 'academicYearId', 'classroomId', 'subjectId', 'enrollmentId', 'periodId');
 }
