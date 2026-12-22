@@ -14,8 +14,8 @@
 
 ## Avaliações e notas
 
-- `assessments` (team, classroom, subject, academic_period, date, weight > 0, type regular | period_recovery | final_recovery, created_by). A `date` deve estar dentro do período. Só `regular` entra na média.
-- `assessment_results` (team, assessment, enrollment, score OU concept, `excused`, recorded_by). Unique `(assessment_id, enrollment_id)`. CHECK impede `score` e `concept_id` juntos. Índice em `enrollment_id`.
+- `assessments` (team, classroom, subject, academic_period nullable, date, weight > 0, type regular | period_recovery | final_recovery, created_by). `academic_period_id` é nulo só na recuperação final. A `date` deve estar dentro do período (na recuperação final, dentro do ano letivo), e o período deve ser do ano da turma (Action). Só `regular` entra na média.
+- `assessment_results` (team, classroom, assessment, enrollment, score OU concept, `excused`, recorded_by). FKs compostas com `classroom_id` para `assessments` e `enrollments` (mesma turma). Unique `(assessment_id, enrollment_id)`. CHECK impede `score` e `concept_id` juntos. Índice `(team_id, enrollment_id)`.
 - `excused` (dispensado, segunda chamada, matrícula tardia) sai da média e da pendência; substitui o "lança 0".
 - Pendência de nota = aluno matriculado na data da avaliação, sem linha ou com `score` nulo, e não `excused`. Linhas não são pré-criadas.
 - Valores em `decimal(5,2)`, entrada limitada a 2 casas e validada contra a escala do esquema.

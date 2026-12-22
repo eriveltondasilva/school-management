@@ -23,8 +23,8 @@
 - `classrooms.attendance_mode`: `daily` | `per_lesson` (padrão pelo stage: early diária, final por aula).
 - `attendances` (team, classroom_id, enrollment, date, status present | absent | justified, justified_reason, recorded_by, subject_id e lesson_number nulos na chamada diária). Salvar a chamada cria uma linha para cada aluno ativo, presentes inclusive.
 - Unicidade com dois índices parciais: `(enrollment_id, date) WHERE lesson_number IS NULL` e `(enrollment_id, date, lesson_number) WHERE lesson_number IS NOT NULL`. CHECK `(subject_id IS NULL) = (lesson_number IS NULL)`. A Action só aceita chamada de aula prevista ou extra (a UI as lista pela grade).
-- CHECK: `justified_reason` obrigatório quando `status = justified`. É dado de saúde de menor: usar categorias (enum) ou cast `encrypted`, e limitar quem vê.
-- FK composta `(team_id, classroom_id, subject_id)` para `classroom_subjects`. Índices `(classroom_id, date)` e `(enrollment_id, date)`.
+- `justified_reason` é categoria (enum `JustifiedAbsenceReason`: health | bereavement | religious | school_activity | family | other), sem texto livre. CHECK: preenchido se, e somente se, `status = justified`. É dado sensível de menor: visível só ao admin e a quem pode lançar aquela chamada; fora da rota pública, dos documentos e dos logs.
+- FK composta `(team_id, classroom_id, subject_id)` para `classroom_subjects` e `(team_id, classroom_id, enrollment_id)` para `enrollments`. Índices `(team_id, classroom_id, date)` e `(team_id, enrollment_id, date)`.
 - **Denominador:** diária = dias letivos aplicáveis à turma; por aula = aulas previstas. Falta justificada conta conforme `grading_schemes.justified_absences_count_as_absence`. Dentro do intervalo de matrícula.
 - **Pendência:** dia letivo (diária) ou aula prevista (por aula) sem nenhuma linha de chamada. Bloqueia o fechamento (ver 04) e aparece no painel por professor e disciplina.
 - **Limite:** comparação sobre o valor bruto (`presentes * 100 >= mínimo * total`), nos dois modos. Arredonda só na exibição, para baixo.
