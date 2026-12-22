@@ -31,7 +31,7 @@
     3. `instructional` cria a linha (ex.: sábado) com `follows_weekday`;
     4. evento com `classroom_id` gera linhas só da turma.
 
-    Se a sincronização tornasse não letivo, ou removesse, um dia que já tem chamada, a Action recusa tudo. Ela reescreve as linhas de `school_days` antes de apagar o evento (FK `calendar_event_id` com `restrictOnDelete`). Fim de semana sem efeito letivo não gera linha.
+    Se a sincronização tornasse não letivo, ou removesse, um dia que já tem chamada, ou mudasse o `follows_weekday` de um dia com chamada por aula, a Action recusa tudo. Ela reescreve as linhas de `school_days` antes de apagar o evento (FK `calendar_event_id` com `restrictOnDelete`). Fim de semana sem efeito letivo não gera linha.
 - **Calendário do professor** = `calendar_events` + `school_days`, filtrando eventos e exceções de turma pelas turmas dele. O vazio entre períodos sem evento aparece como recesso/férias só como fallback visual.
 - **Teste obrigatório:** reconstruir `school_days` a partir dos eventos e comparar com o estado atual.
 - Mínimos de 200 dias letivos e 800 horas: aviso na UI, não bloqueio.
