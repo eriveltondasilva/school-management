@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Teams;
 
+use App\Enums\TeamPermission;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Teams\SaveTeamRequest;
@@ -12,6 +13,7 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -56,16 +58,22 @@ final class TeamController extends Controller
                     'role_label' => $membership->role->label(),
                 ];
             }),
-            'invitations' => $team->invitations()
-                ->whereNull('accepted_at')
-                ->get()
-                ->map(fn (TeamInvitation $invitation) => [
-                    'code' => $invitation->code,
-                    'email' => $invitation->email,
-                    'role' => $invitation->role->value,
-                    'role_label' => $invitation->role->label(),
-                    'created_at' => $invitation->created_at?->toISOString(),
-                ]),
+            // The code is enough to create the invited account, so only who manages invitations gets it.
+            'invitations' => $user->hasTeamPermission($team, TeamPermission::CancelInvitation)
+                ? $team->invitations()
+                    ->whereNull('accepted_at')
+                    ->where(/** @param Builder<TeamInvitation> $query */ fn (Builder $query) => $query
+                        ->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', now()))
+                    ->get()
+                    ->map(fn (TeamInvitation $invitation) => [
+                        'code' => $invitation->code,
+                        'email' => $invitation->email,
+                        'role' => $invitation->role->value,
+                        'role_label' => $invitation->role->label(),
+                        'created_at' => $invitation->created_at?->toISOString(),
+                    ])
+                : [],
             'permissions' => $user->toTeamPermissions($team),
             'availableRoles' => TeamRole::assignable(),
         ]);
