@@ -6,6 +6,9 @@
 - `issued_documents`: `team_id`, `type` (`report_card` | `transcript`), `student_id`, `enrollment_id` nullable, `academic_period_id` nullable, `issued_by`, `issued_at`, `snapshot` (`jsonb` da escola e dos assinantes), `verification_code` (unique global), `file_path`.
     - `report_card` exige `enrollment_id` e só tem `academic_period_id` quando é de um período. `transcript` é do aluno e não preenche os dois.
     - O PDF emitido é guardado, porque o snapshot não contém as notas.
+    - `verification_code`: 12 caracteres em Base32 de Crockford, gerados no model, gravados sem hífens (CHECK) e exibidos como `XXXX-XXXX-XXXX`.
+    - `file_path` é obrigatório: o registro é criado depois de o PDF ser salvo.
+    - A matrícula é do mesmo aluno (FK composta `(team_id, student_id, enrollment_id)`). Só a Action garante que o período é do ano letivo da matrícula.
     - Cada emissão deixa rastro; reemitir com assinantes novos gera novo registro.
 - O histórico é bloqueado para aluno com `pending`. Linhas `imported` saem marcadas como procedência de escola anterior.
 - PDF síncrono para um aluno; fila só para lote da turma (com `team_id` explícito). Logo e PDFs em disco privado.

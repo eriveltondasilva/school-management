@@ -6,11 +6,11 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 
 ## Estado atual
 
-- Laravel 13.49, PHP 8.5, PostgreSQL 18. Concluídos: kit adaptado, área `admin/schools`, etapas 1 a 9 das migrations e revisão das etapas 1 a 5.
-- **Próximo passo:** etapa 10 das migrations (`audit_logs`, `issued_documents`). Antes, decidir os itens de `audit_logs` em "Em aberto" (`docs/plano/README.md`).
+- Laravel 13.49, PHP 8.5, PostgreSQL 18. Concluídos: kit adaptado, área `admin/schools`, etapas 1 a 10 das migrations e revisão das etapas 1 a 5.
+- **Próximo passo:** revisar as etapas 6 a 10 (`docs/revisao/prompt-revisao-etapas-6-10.md`) e corrigir o que o consolidado apontar. Depois, Actions e telas do calendário.
 - **Pendências** (as validações das Actions estão no fim de cada arquivo de domínio):
     - Rótulos em PT-BR: `TeamRole::label()` devolve "Admin"/"Teacher", e a UI do kit e as mensagens `__()` estão em inglês. As páginas novas (`admin/schools`, `auth/accept-invitation`, `auth/no-school`) já estão em PT-BR.
-    - Auditoria das ações do super_admin (depende de `audit_logs`).
+    - Gravar a auditoria: a tabela existe, falta a Action que escreve (inclusive nas ações do super_admin já prontas).
     - `#[Hidden]` nos campos cifrados de `Student` e `Guardian`.
     - `Model::shouldBeStrict()` não está ativado. Ativar em etapa própria, porque o código do kit pode violá-lo.
     - Criar quando usados: `classroom()` em `CalendarEvent` e `SchoolDay`, `enrollments()` em `Classroom`, state `forClassroomSubject()` na `TeachingAssignmentFactory`.
@@ -37,7 +37,7 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Super_admin:** `php artisan app:make-super-admin <email>` (interativo; aceita `--name` e `--password`, este último recusado em produção). Em dev, `composer dev:admin` cria o `admin@example.com`, e `composer db:fresh` faz `migrate:fresh` e já recria o super_admin.
 - **Patches:** `git apply` só funciona se o arquivo do projeto for idêntico ao de referência, e os testes e alguns arquivos diferem do kit (o installer gera Pest e remove o registro). Preferir arquivos completos, ou comandos.
 - **CI no GitHub Actions:** `tests.yml` (Pest com PostgreSQL 18 e build do front) e `quality.yml` (jobs `backend`, `frontend` e `security`). Os workflows chamam os scripts granulares do Composer e do Bun, não o `composer ci`.
-- **Revisão com agente de CLI:** `docs/revisao/prompt-revisao.md` roda em fases (0 a 6), uma sessão por fase (`/clear` entre elas), somente leitura, e termina em `docs/revisao/consolidado.md`. Reaproveitável a cada grupo de etapas.
+- **Revisão com agente de CLI:** um prompt por grupo de etapas em `docs/revisao/` (`prompt-revisao-etapas-1-5.md`: 1 a 5; `prompt-revisao-etapas-6-10.md`: 6 a 10). Roda em fases (0 a 6), uma sessão por fase (`/clear` entre elas), somente leitura, e termina em um `consolidado.md`.
 
 ## Descobertas do starter kit
 

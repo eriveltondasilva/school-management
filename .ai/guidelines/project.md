@@ -11,13 +11,16 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Laravel 13 + PostgreSQL 18, Inertia
 ## Invariantes
 
 - Team = escola. Todo registro escolar tem `team_id` (trait `BelongsToTeam`, global scope); `grade_levels` é global.
+- FK entre tabelas escolares é composta com `team_id`. Índices de consulta começam por `team_id`.
 - Team atual vem da rota, nunca de estado persistido. `EnsureTeamMembership` roda antes do route model binding.
 - Registro público desligado; entrada por convite.
 - Lógica de negócio em Actions/Services, não em controllers. Autorização por Policies.
+- Props do Inertia e JSON saem por Resource ou array explícito, nunca o model. Valores cifrados e `justified_reason` não vão para logs nem auditoria.
 
 ## Convenções
 
 - Código e banco em inglês; UI e domínio em PT-BR.
+- shadcn/ui sobre Base UI, nunca Radix. Páginas em kebab-case, sem sufixo `Page`.
 - Enums: `string` + CHECK + PHP backed enum. `timestampsTz()`. Toda FK indexada. `down()` em toda migration.
 - Dados acadêmicos com `restrictOnDelete`. Matrícula nunca é apagada.
 - Cálculo de notas com `brick/math`, nunca `float`.

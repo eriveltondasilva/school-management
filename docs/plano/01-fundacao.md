@@ -56,7 +56,10 @@
 
 ## Auditoria
 
-- `audit_logs` (team, user_id nullable, ip, auditable_type/id com `morphMap`, ação, `before`/`after` em `jsonb`, quando). Append-only (sem UPDATE/DELETE para a role da aplicação, ou trigger).
+- `audit_logs` (team, user_id nullable, ip, auditable_type/id com `morphMap`, ação, `before`/`after` em `jsonb`, quando). `team_id` é obrigatório (ações do super_admin ficam na escola afetada, gravadas com `CurrentTeam::runAs`) e o model usa `BelongsToTeam`.
+- Append-only por trigger, que recusa UPDATE, DELETE e TRUNCATE. Expurgo exige migration que o desative.
+- `action` é o enum `AuditAction` + CHECK. O morph map é obrigatório (`enforceMorphMap`): model novo entra nele.
+- A Action que grava o log é quem remove os valores sensíveis; o banco não garante isso.
 - `before`/`after` nunca guardam o valor de campo cifrado (CPF, certidão, telefone) nem de `justified_reason`: registram só que o campo mudou.
 - Eventos: sobrescrita do resultado, reabrir período, reabrir ano, editar nota em período reaberto, alterar chamada em período fechado ou em ano reaberto, troca de papel ou remoção de membro, alteração de CPF e dados do aluno, regeneração do `public_token`, emissão de documento, mudança de esquema, nova versão da grade, criação, edição e remoção de evento do calendário com efeito letivo, cancelamento ou substituição de aula, ações do super_admin.
 

@@ -43,7 +43,7 @@ Ensino Fundamental (4º ao 9º ano), Brasil. Plano dividido por domínio. **Tudo
 
 ## Ordem das migrations
 
-Falta a etapa 10, a última: `audit_logs`, `issued_documents`.
+As 10 etapas estão concluídas.
 
 ## Em aberto
 
@@ -52,7 +52,6 @@ Falta a etapa 10, a última: `audit_logs`, `issued_documents`.
 - "Entrar como" para o super_admin: futuro.
 - Excluir ou arquivar escola (super_admin): não implementado. Definir quando for necessário, já que a escola com dados escolares não pode ser apagada (`restrictOnDelete`).
 - Professor continua vendo e-mails dos membros em `settings/teams/{team}`?
-- Etapa 10, `audit_logs`: `team_id` pode ser nulo? O model usa `BelongsToTeam`? Append-only por trigger ou por permissão?
 
 **Cadastros**
 - Esquema padrão no ano letivo (pré-preencher turmas): futuro.
