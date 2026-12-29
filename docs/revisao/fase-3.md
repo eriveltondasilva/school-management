@@ -88,7 +88,7 @@ Revisão da Etapa 3 (`academic_years`, `academic_periods`, `calendar_events`, `s
 
 ## Pontos a Confirmar e Dúvidas
 
-### Pontos a confirmar (de `docs/revisao/prompt-revisao.md`)
+### Pontos a confirmar (de `docs/revisao/prompt-revisao-etapas-1-5.md`)
 - **`academic_periods`, `calendar_events` e `school_days` usam FK simples para `academic_years`: o banco aceitaria o ano de outra escola?** **Confirmado** (`F3-01`). Nas três tabelas (`2026_12_09_225810` linha 17, `2026_12_09_225842` linha 17 e `2026_12_09_225921` linha 17), a FK para `academic_years` é simples em `academic_year_id`; a FK composta adicionada em `2026_12_13_000005` protege apenas linhas com `classroom_id IS NOT NULL`, deixando `academic_periods`, eventos gerais e `school_days` gerais vulneráveis no banco.
 - **"Toda FK tem índice" e "índice começa por `team_id`" valem em `school_days`, inclusive nas linhas de turma?** **Confirmado como falha / não vale** (`F3-02`). A FK `team_id` em `school_days` não tem nenhum índice completo (apenas um índice único parcial `WHERE classroom_id IS NULL`), as linhas de turma não têm índice começando por `team_id` (`school_days_classroom_date_unique` começa por `classroom_id`), e `academic_year_id` / `calendar_event_id` usam índices simples sem `team_id`.
 
@@ -100,7 +100,7 @@ Revisão da Etapa 3 (`academic_years`, `academic_periods`, `calendar_events`, `s
 
 ## Arquivos Lidos
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/revisao/fase-0.md`
 - `docs/revisao/fase-2.md`
 - `docs/plano/README.md`

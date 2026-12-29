@@ -188,13 +188,13 @@ Fotografia inicial do projeto cobrindo ferramentas de qualidade, inventário das
 
 - **Dúvida:** `app/Actions/Teams/CreateTeam.php` ainda é utilizado por `CreateSchool` ou por testes, ou restou como código morto após a adaptação do kit? (Verificar na Fase 1.)
 - **Dúvida:** `bun run types:check` (`bun check --no-script`) passa no estado atual? (Não executado na Fase 0 por não constar entre os comandos solicitados para esta fase.)
-- **Pontos a confirmar (para as próximas fases):** os suspeitos listados em `docs/revisao/prompt-revisao.md` para as Fases 1, 2 e 3 permanecem em aberto para verificação nas respectivas fases (na Fase 0 não foi feita análise profunda das implementações).
+- **Pontos a confirmar (para as próximas fases):** os suspeitos listados em `docs/revisao/prompt-revisao-etapas-1-5.md` para as Fases 1, 2 e 3 permanecem em aberto para verificação nas respectivas fases (na Fase 0 não foi feita análise profunda das implementações).
 
 ---
 
 ## Arquivos Lidos
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/plano/README.md`
 - `docs/plano/01-fundacao.md`
 - `docs/plano/02-cadastros.md`

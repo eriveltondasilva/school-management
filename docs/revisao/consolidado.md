@@ -124,7 +124,7 @@ Prioridade alta porque afeta rotas com binding escolar, migrations base (mais f√
 
 ## Arquivos Lidos na Fase 6
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/plano/README.md`
 - `docs/notas-de-implementacao.md`
 - `docs/revisao/fase-0.md`

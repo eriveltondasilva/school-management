@@ -75,7 +75,7 @@ Revisão da Etapa 1 cobrindo papéis, bloqueio de registro, fluxo de convites, s
 
 ### `F1-04` — `TeamInvitationController::store` duplica lógica de `CreateInvitation` e `SendInvitation`
 - **Severidade:** Importante
-- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 46: regras de negócio em Actions/Services, fora de controllers) e `docs/revisao/prompt-revisao.md` (linha 52).
+- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 46: regras de negócio em Actions/Services, fora de controllers) e `docs/revisao/prompt-revisao-etapas-1-5.md` (linha 52).
 - **Local no código:**
   - `app/Http/Controllers/Teams/TeamInvitationController.php` (linhas 27–44)
   - `app/Http/Requests/Teams/CreateTeamInvitationRequest.php` (linhas 21–31)
@@ -86,7 +86,7 @@ Revisão da Etapa 1 cobrindo papéis, bloqueio de registro, fluxo de convites, s
 
 ### `F1-05` — Colunas de timestamp do starter kit sem fuso horário no PostgreSQL
 - **Severidade:** Importante
-- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 48: "`timestampsTz()` (o `timestamps()` do Laravel no Postgres é sem fuso)") e `docs/revisao/prompt-revisao.md` (linha 53).
+- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 48: "`timestampsTz()` (o `timestamps()` do Laravel no Postgres é sem fuso)") e `docs/revisao/prompt-revisao-etapas-1-5.md` (linha 53).
 - **Local no código:**
   - `database/migrations/0001_01_01_000000_create_users_table.php` (linhas 20 e 30: `users.email_verified_at` e `password_reset_tokens.created_at`)
   - `database/migrations/0001_01_01_000002_create_jobs_table.php` (linha 46: `failed_jobs.failed_at`)
@@ -117,7 +117,7 @@ Revisão da Etapa 1 cobrindo papéis, bloqueio de registro, fluxo de convites, s
 
 ### `F1-08` — `TeamMemberController::destroy` e `TeamInvitationController::destroy` sem checagem de estado antes da remoção
 - **Severidade:** Menor
-- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 46) e `docs/revisao/prompt-revisao.md` (linha 48: autorização/consistência das rotas).
+- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Convenções` (linha 46) e `docs/revisao/prompt-revisao-etapas-1-5.md` (linha 48: autorização/consistência das rotas).
 - **Local no código:**
   - `app/Http/Controllers/Teams/TeamMemberController.php` (linhas 46–63)
   - `app/Http/Controllers/Teams/TeamInvitationController.php` (linhas 49–60)
@@ -156,7 +156,7 @@ Revisão da Etapa 1 cobrindo papéis, bloqueio de registro, fluxo de convites, s
 
 ## Pontos a Confirmar e Dúvidas
 
-### Pontos a confirmar (de `docs/revisao/prompt-revisao.md`)
+### Pontos a confirmar (de `docs/revisao/prompt-revisao-etapas-1-5.md`)
 - **`TeamInvitationController::store` cria o convite direto, com `addDays(3)` fixo, em vez de usar `CreateInvitation` e `SendInvitation`:** **Confirmado** (`F1-04`). Em `app/Http/Controllers/Teams/TeamInvitationController.php` (linhas 31–39), o controller cria o registro e envia a notificação diretamente, duplicando `CreateInvitation` e `SendInvitation`.
 - **Há colunas do kit sem fuso (`users.email_verified_at`, `two_factor_confirmed_at`, `passkeys`):** **Confirmado** (`F1-05`). Além dessas três, também estão sem fuso `password_reset_tokens.created_at` (`0001_01_01_000000_create_users_table.php`, linha 30) e `failed_jobs.failed_at` (`0001_01_01_000002_create_jobs_table.php`, linha 46).
 - **A proteção do último admin não usa lock (duas requisições simultâneas):** **Confirmado** (`F1-01`). `TeamMemberController::update` e `destroy` consultam `Team::isLastAdmin()` sem `DB::transaction` nem `lockForUpdate()`, e `ProfileController::destroy` sequer verifica `isLastAdmin()` antes de apagar o usuário com `cascadeOnDelete()`.
@@ -169,7 +169,7 @@ Revisão da Etapa 1 cobrindo papéis, bloqueio de registro, fluxo de convites, s
 
 ## Arquivos Lidos
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/revisao/fase-0.md`
 - `docs/plano/README.md`
 - `docs/plano/01-fundacao.md`

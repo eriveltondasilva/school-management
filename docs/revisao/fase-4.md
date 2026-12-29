@@ -62,11 +62,11 @@ Não há arquivo de teste dedicado para `subjects`, `grading_schemes` ou `gradin
 
 ## Pontos a confirmar
 
-Não foram listados "Pontos a confirmar" específicos para a Fase 4 em `docs/revisao/prompt-revisao.md`.
+Não foram listados "Pontos a confirmar" específicos para a Fase 4 em `docs/revisao/prompt-revisao-etapas-1-5.md`.
 
 ## Arquivos lidos
 
-- [docs/revisao/prompt-revisao.md](file:///D:/Code/laravel/school-management/docs/revisao/prompt-revisao.md)
+- [docs/revisao/prompt-revisao-etapas-1-5.md](file:///D:/Code/laravel/school-management/docs/revisao/prompt-revisao-etapas-1-5.md)
 - [docs/plano/README.md](file:///D:/Code/laravel/school-management/docs/plano/README.md)
 - [docs/notas-de-implementacao.md](file:///D:/Code/laravel/school-management/docs/notas-de-implementacao.md)
 - [docs/plano/02-cadastros.md](file:///D:/Code/laravel/school-management/docs/plano/02-cadastros.md)

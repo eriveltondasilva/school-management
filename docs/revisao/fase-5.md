@@ -82,11 +82,11 @@ Cenários recomendados (a ausência dos testes de isolamento já é pendência c
 
 ## Pontos a confirmar
 
-Não havia itens na lista *Pontos a confirmar* para a Fase 5 em `docs/revisao/prompt-revisao.md`.
+Não havia itens na lista *Pontos a confirmar* para a Fase 5 em `docs/revisao/prompt-revisao-etapas-1-5.md`.
 
 ## Arquivos lidos
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/plano/README.md`
 - `docs/plano/01-fundacao.md`
 - `docs/plano/02-cadastros.md`

@@ -42,7 +42,7 @@ Revisão da Etapa 2 e da infraestrutura de multi-tenancy (`grade_levels`, `schoo
 
 ### `F2-02` — Comentário de `CurrentTeam` e notas de implementação divergem do uso de `#[Scoped]`
 - **Severidade:** Menor
-- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Multi-tenancy` (linha 21: `CurrentTeam` com escopo por request/job `#[Scoped]`) e `docs/revisao/prompt-revisao.md` (linha 66).
+- **Regra do plano:** `docs/plano/01-fundacao.md`, seção `Multi-tenancy` (linha 21: `CurrentTeam` com escopo por request/job `#[Scoped]`) e `docs/revisao/prompt-revisao-etapas-1-5.md` (linha 66).
 - **Local no código:**
   - `app/Support/CurrentTeam.php` (linhas 12–14)
   - `app/Providers/AppServiceProvider.php` (linhas 17–20)
@@ -74,7 +74,7 @@ Revisão da Etapa 2 e da infraestrutura de multi-tenancy (`grade_levels`, `schoo
 
 ## Pontos a Confirmar e Dúvidas
 
-### Pontos a confirmar (de `docs/revisao/prompt-revisao.md`)
+### Pontos a confirmar (de `docs/revisao/prompt-revisao-etapas-1-5.md`)
 - **O comentário de `CurrentTeam` cita um singleton no `AppServiceProvider`, mas o `register()` está vazio:** **Confirmado** (`F2-02`). `AppServiceProvider::register()` está vazio (`app/Providers/AppServiceProvider.php`, linhas 17–20) e `CurrentTeam` usa `#[Scoped]` (`app/Support/CurrentTeam.php`, linha 13), tornando o docblock na linha 12 e a palavra `"singleton"` em `docs/notas-de-implementacao.md` (linha 12) desatualizados.
 
 ### Dúvidas / Observações
@@ -84,7 +84,7 @@ Revisão da Etapa 2 e da infraestrutura de multi-tenancy (`grade_levels`, `schoo
 
 ## Arquivos Lidos
 
-- `docs/revisao/prompt-revisao.md`
+- `docs/revisao/prompt-revisao-etapas-1-5.md`
 - `docs/revisao/fase-0.md`
 - `docs/revisao/fase-1.md`
 - `docs/plano/README.md`
