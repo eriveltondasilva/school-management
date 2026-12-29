@@ -101,6 +101,26 @@ Table attendances {
   }
 }
 
+Table audit_logs {
+  id bigint [pk, default: `nextval('audit_logs_id_seq'::regclass)`]
+  team_id bigint [not null]
+  user_id bigint
+  ip_address inet
+  auditable_type "character varying(60)" [not null]
+  auditable_id bigint [not null]
+  action "character varying(60)" [not null]
+  before jsonb
+  after jsonb
+  created_at "timestamp(0) with time zone" [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (team_id, auditable_type, auditable_id)
+    (team_id, created_at)
+    (team_id, user_id)
+    user_id
+  }
+}
+
 Table calendar_events {
   id bigint [pk, default: `nextval('calendar_events_id_seq'::regclass)`]
   team_id bigint [not null]
@@ -246,6 +266,7 @@ Table enrollments {
     (team_id, classroom_id, status)
     (team_id, id) [unique]
     (team_id, student_id, academic_year_id)
+    (team_id, student_id, id) [unique]
   }
 }
 
@@ -339,6 +360,29 @@ Table guardians {
   indexes {
     (student_id, position) [unique]
     (team_id, student_id)
+  }
+}
+
+Table issued_documents {
+  id bigint [pk, default: `nextval('issued_documents_id_seq'::regclass)`]
+  team_id bigint [not null]
+  type "character varying(20)" [not null]
+  student_id bigint [not null]
+  enrollment_id bigint
+  academic_period_id bigint
+  issued_by bigint [not null]
+  issued_at "timestamp(0) with time zone" [not null]
+  snapshot jsonb [not null]
+  verification_code character(12) [not null]
+  file_path "character varying(255)" [not null]
+  created_at "timestamp(0) with time zone"
+  updated_at "timestamp(0) with time zone"
+
+  indexes {
+    issued_by
+    (team_id, academic_period_id)
+    (team_id, student_id, enrollment_id)
+    verification_code [unique]
   }
 }
 
@@ -675,6 +719,10 @@ Ref: attendances.(team_id, classroom_id, enrollment_id) > enrollments.(team_id, 
 
 Ref: attendances.(team_id, classroom_id, subject_id) > classroom_subjects.(team_id, classroom_id, subject_id)
 
+Ref: audit_logs.team_id > teams.id
+
+Ref: audit_logs.user_id > users.id
+
 Ref: calendar_events.created_by > users.id
 
 Ref: calendar_events.team_id > teams.id
@@ -746,6 +794,16 @@ Ref: grading_schemes.team_id > teams.id
 Ref: guardians.team_id > teams.id
 
 Ref: guardians.(team_id, student_id) > students.(team_id, id)
+
+Ref: issued_documents.issued_by > users.id
+
+Ref: issued_documents.team_id > teams.id
+
+Ref: issued_documents.(team_id, academic_period_id) > academic_periods.(team_id, id)
+
+Ref: issued_documents.(team_id, student_id) > students.(team_id, id)
+
+Ref: issued_documents.(team_id, student_id, enrollment_id) > enrollments.(team_id, student_id, id)
 
 Ref: lesson_exceptions.created_by > users.id
 

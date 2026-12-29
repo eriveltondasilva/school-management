@@ -96,6 +96,25 @@ Indexes: attendances_daily_unique (enrollment_id, date) UNIQUE; attendances_less
 
 Foreign keys: recorded_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, classroom_id, enrollment_id -> enrollments.team_id, classroom_id, id (on delete: restrict, on update: no action); team_id, classroom_id, subject_id -> classroom_subjects.team_id, classroom_id, subject_id (on delete: restrict, on update: no action)
 
+## audit_logs
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('audit_logs_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| user_id | bigint | yes |  | FK |
+| ip_address | inet | yes |  |  |
+| auditable_type | character varying(60) | no |  |  |
+| auditable_id | bigint | no |  |  |
+| action | character varying(60) | no |  |  |
+| before | jsonb | yes |  |  |
+| after | jsonb | yes |  |  |
+| created_at | timestamp(0) with time zone | no | CURRENT_TIMESTAMP |  |
+
+Indexes: audit_logs_team_id_auditable_type_auditable_id_index (team_id, auditable_type, auditable_id); audit_logs_team_id_created_at_index (team_id, created_at); audit_logs_team_id_user_id_index (team_id, user_id); audit_logs_user_id_index (user_id)
+
+Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); user_id -> users.id (on delete: restrict, on update: no action)
+
 ## calendar_events
 
 | Column | Type | Null | Default | Key |
@@ -234,7 +253,7 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); t
 | updated_at | timestamp(0) with time zone | yes |  |  |
 | deleted_at | timestamp(0) with time zone | yes |  |  |
 
-Indexes: enrollments_active_student_year_unique (student_id, academic_year_id) UNIQUE; enrollments_outcome_override_by_index (outcome_override_by); enrollments_team_id_classroom_id_id_unique (team_id, classroom_id, id) UNIQUE; enrollments_team_id_classroom_id_status_index (team_id, classroom_id, status); enrollments_team_id_id_unique (team_id, id) UNIQUE; enrollments_team_id_student_id_academic_year_id_index (team_id, student_id, academic_year_id)
+Indexes: enrollments_active_student_year_unique (student_id, academic_year_id) UNIQUE; enrollments_outcome_override_by_index (outcome_override_by); enrollments_team_id_classroom_id_id_unique (team_id, classroom_id, id) UNIQUE; enrollments_team_id_classroom_id_status_index (team_id, classroom_id, status); enrollments_team_id_id_unique (team_id, id) UNIQUE; enrollments_team_id_student_id_academic_year_id_index (team_id, student_id, academic_year_id); enrollments_team_id_student_id_id_unique (team_id, student_id, id) UNIQUE
 
 Foreign keys: outcome_override_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_year_id, classroom_id -> classrooms.team_id, academic_year_id, id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action)
 
@@ -330,6 +349,28 @@ Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action)
 Indexes: guardians_affiliation_position_unique (student_id, position) UNIQUE; guardians_team_id_student_id_index (team_id, student_id)
 
 Foreign keys: team_id -> teams.id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action)
+
+## issued_documents
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | nextval('issued_documents_id_seq'::regclass) | PK |
+| team_id | bigint | no |  | FK |
+| type | character varying(20) | no |  |  |
+| student_id | bigint | no |  | FK |
+| enrollment_id | bigint | yes |  | FK |
+| academic_period_id | bigint | yes |  | FK |
+| issued_by | bigint | no |  | FK |
+| issued_at | timestamp(0) with time zone | no |  |  |
+| snapshot | jsonb | no |  |  |
+| verification_code | character(12) | no |  |  |
+| file_path | character varying(255) | no |  |  |
+| created_at | timestamp(0) with time zone | yes |  |  |
+| updated_at | timestamp(0) with time zone | yes |  |  |
+
+Indexes: issued_documents_issued_by_index (issued_by); issued_documents_team_id_academic_period_id_index (team_id, academic_period_id); issued_documents_team_id_student_id_enrollment_id_index (team_id, student_id, enrollment_id); issued_documents_verification_code_unique (verification_code) UNIQUE
+
+Foreign keys: issued_by -> users.id (on delete: restrict, on update: no action); team_id -> teams.id (on delete: restrict, on update: no action); team_id, academic_period_id -> academic_periods.team_id, id (on delete: restrict, on update: no action); team_id, student_id -> students.team_id, id (on delete: restrict, on update: no action); team_id, student_id, enrollment_id -> enrollments.team_id, student_id, id (on delete: restrict, on update: no action)
 
 ## lesson_exceptions
 
