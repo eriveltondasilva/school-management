@@ -12,7 +12,7 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 use function Pest\Laravel\travelTo;
 
-test('expired invitations are deleted by the scheduled cleanup', function (): void {
+test('only invitations expired for more than 30 days are deleted by the scheduled cleanup', function (): void {
     travelTo(now()->startOfDay());
 
     $owner = User::factory()->create();
@@ -20,9 +20,17 @@ test('expired invitations are deleted by the scheduled cleanup', function (): vo
 
     $team->members()->attach($owner, ['role' => TeamRole::Admin->value]);
 
-    $expiredInvitation = TeamInvitation::factory()->expired()->create([
+    $longExpiredInvitation = TeamInvitation::factory()->expired()->create([
         'team_id' => $team->id,
         'invited_by' => $owner->id,
+        'expires_at' => now()->subDays(31),
+    ]);
+
+    // Kept: the super admin can still resend it.
+    $recentlyExpiredInvitation = TeamInvitation::factory()->expired()->create([
+        'team_id' => $team->id,
+        'invited_by' => $owner->id,
+        'expires_at' => now()->subDays(29),
     ]);
 
     $unexpiredInvitation = TeamInvitation::factory()->expiresIn(1)->create([
@@ -38,7 +46,11 @@ test('expired invitations are deleted by the scheduled cleanup', function (): vo
     artisan('schedule:run')->assertSuccessful();
 
     assertDatabaseMissing('team_invitations', [
-        'id' => $expiredInvitation->id,
+        'id' => $longExpiredInvitation->id,
+    ]);
+
+    assertDatabaseHas('team_invitations', [
+        'id' => $recentlyExpiredInvitation->id,
     ]);
 
     assertDatabaseHas('team_invitations', [
