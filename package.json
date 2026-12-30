@@ -29,7 +29,7 @@
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
     "laravel-precognition-react": "^2.2.0",
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -67,7 +67,7 @@
   },
   "packageManager": "bun@1.5.0",
   "catalog": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
-    "vite-plus": "1.11.1"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0"
   }
 }
