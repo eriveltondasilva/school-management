@@ -127,6 +127,20 @@ test('an enrollment cannot end before it started', function (): void {
     ))->toBeInt();
 });
 
+test('only an ended enrollment has a leaving date', function (string $status, ?string $leftOn): void {
+    $school = enrollmentSchool();
+
+    expectCheckViolation(fn () => insertEnrollment(
+        $school['teamId'], $school['studentId'], $school['classroomId'], $school['academicYearId'],
+        ['status' => $status, 'left_on' => $leftOn],
+    ), 'enrollments_status_left_on_check');
+})->with([
+    'active with a leaving date' => ['active', '2026-03-10'],
+    'transferred without one' => ['transferred', null],
+    'dropped without one' => ['dropped', null],
+    'changed classroom without one' => ['changed_classroom', null],
+]);
+
 test('only an active enrollment has a year result', function (string $column, string $value): void {
     $school = enrollmentSchool();
 

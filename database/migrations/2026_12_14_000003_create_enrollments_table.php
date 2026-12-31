@@ -64,6 +64,7 @@ return new class extends Migration
             'calculated_outcome' => "calculated_outcome IN ('approved', 'failed', 'pending')",
             'failure_reason' => "failure_reason IN ('attendance', 'grades', 'both')",
             'dates' => 'left_on IS NULL OR left_on >= enrolled_on',
+            'status_left_on' => "(status = 'active') = (left_on IS NULL)",
             'result_only_when_active' => "status = 'active'
                 OR (outcome IS NULL AND calculated_outcome IS NULL AND failure_reason IS NULL)",
             'outcome_override' => '(outcome_override_reason IS NULL) = (outcome_override_by IS NULL)

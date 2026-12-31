@@ -201,6 +201,18 @@ test('lesson_exceptions: a substituição exige o substituto e os outros tipos n
     expect(insertLessonException($teamId, $classroomId, $subjectId, ['type' => 'extra', 'lesson_number' => 3]))->toBeInt();
 });
 
+test('lesson_exceptions: aula cancelada ou extra não tem substituto', function (string $type): void {
+    ['teamId' => $teamId, 'classroomId' => $classroomId, 'subjectId' => $subjectId] = timetableScenario();
+
+    expectCheckViolation(
+        fn () => insertLessonException($teamId, $classroomId, $subjectId, [
+            'type' => $type,
+            'substitute_user_id' => insertUser(),
+        ]),
+        'lesson_exceptions_substitute_check',
+    );
+})->with(['cancelled', 'extra']);
+
 test('lesson_exceptions: tipo válido e número da aula a partir de 1', function (): void {
     ['teamId' => $teamId, 'classroomId' => $classroomId, 'subjectId' => $subjectId] = timetableScenario();
 

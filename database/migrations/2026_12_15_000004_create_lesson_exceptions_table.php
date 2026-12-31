@@ -46,7 +46,8 @@ return new class extends Migration
         $checks = [
             'type' => "type IN ('cancelled', 'substituted', 'extra')",
             'lesson_number' => 'lesson_number >= 1',
-            'substitute' => "type <> 'substituted' OR substitute_user_id IS NOT NULL",
+            // Both directions: a substitute gets access to the classroom on that date.
+            'substitute' => "(type = 'substituted') = (substitute_user_id IS NOT NULL)",
         ];
 
         foreach ($checks as $name => $expression) {
