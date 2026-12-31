@@ -11,7 +11,7 @@ As seções trazem o modelo e o que o banco garante; a última lista o que só a
 - **Versões.** Mudar a grade depois de existir chamada na vigência cria nova versão (a anterior fecha na véspera do `valid_from`).
 - `lesson_exceptions`: unique `(classroom_id, date, subject_id, lesson_number)`; `reason` opcional (varchar 255).
     - `cancelled`: aula não dada (sai do denominador e da pendência).
-    - `substituted`: o substituto assume só aquela aula (CHECK: `substitute_user_id` obrigatório).
+    - `substituted`: o substituto assume só aquela aula (CHECK: `substitute_user_id` preenchido se, e somente se, o tipo for `substituted`).
     - `extra`: reposição fora da grade (entra no denominador).
 - **Aulas previstas** = entradas da grade vigente para o dia da semana (ou o `follows_weekday` do `school_days`), só em dia letivo da turma, menos `cancelled`, mais `extra`. Serviço puro `ExpectedLessonsResolver`, calculado na hora, sem materializar (a versão é imutável depois de usada).
 - **Telas.** Admin: editor semanal por turma e registro de cancelamentos, substituições e aulas extras. Professor: própria agenda e aulas do dia, de onde lança a chamada por aula.

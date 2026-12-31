@@ -22,7 +22,7 @@
 - **Team atual:** derivado da rota, nunca de estado persistido (duas abas em escolas diferentes gravariam no team errado). `users.current_team_id` serve só para redirecionar após o login; muda em `teams.switch`, no aceite de convite e na remoção do membro. A pertença é validada no route binding. O `EnsureTeamMembership` não grava nada e tem prioridade sobre o `SubstituteBindings`, para que o `CurrentTeam` já esteja definido quando um model escolar for resolvido pela rota.
 - Todo registro escolar tem `team_id` (global scope). Exceção: `grade_levels` (global).
 - Trait `BelongsToTeam`: preenche `team_id` ao criar e lança exceção se não houver team. Nunca consulta sem escopo. Jobs, comandos, seeders e PDFs em fila exigem team explícito.
-- Todo índice de consulta em tabela escolar começa por `team_id`. Toda FK tem índice.
+- Todo índice de consulta em tabela escolar começa por `team_id`. Toda FK tem um índice que o PostgreSQL consiga usar na checagem; ele não precisa repetir todas as colunas nem a ordem da FK.
 - **Slug** congelado: gerado só na criação; trocar é ação explícita do admin.
 - **Exclusão:** `Team` tem soft delete e `team_members` usa `cascadeOnDelete`. Bloquear a exclusão da escola com dados escolares (`restrictOnDelete`).
 - Dados da escola em colunas de `teams`. `inep_code` é unique e nullable; `authorization_act` é texto livre.
