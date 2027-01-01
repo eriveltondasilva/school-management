@@ -11,7 +11,6 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 - **Pendências** (as validações das Actions estão no fim de cada arquivo de domínio):
     - Rótulos em PT-BR: `TeamRole::label()` devolve "Admin"/"Teacher", e a UI do kit e as mensagens `__()` estão em inglês. As páginas novas (`admin/schools`, `auth/accept-invitation`, `auth/no-school`) já estão em PT-BR.
     - Gravar a auditoria: a tabela existe, falta a Action que escreve (inclusive nas ações do super_admin já prontas).
-    - `#[Hidden]` nos campos cifrados de `Student` e `Guardian`.
     - `Model::shouldBeStrict()` não está ativado. Ativar em etapa própria, porque o código do kit pode violá-lo.
     - Criar quando usados: `classroom()` em `CalendarEvent` e `SchoolDay`, `enrollments()` em `Classroom`, state `forClassroomSubject()` na `TeachingAssignmentFactory`.
 

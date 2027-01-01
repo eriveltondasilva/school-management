@@ -48,6 +48,14 @@ test('cpf and birth certificate number are stored encrypted', function (): void 
         ->and($reloaded->birth_certificate_number)->toBe('1234567890123456789012345678901234');
 });
 
+test('sensitive columns stay out of the serialized student', function (): void {
+    $student = Student::factory()->withCpf('12345678909')->create(['birth_certificate_number' => '123456'])->fresh();
+
+    $exposed = array_intersect(['cpf', 'cpf_hash', 'birth_certificate_number', 'public_token'], array_keys($student->toArray()));
+
+    expect($exposed)->toBe([]);
+});
+
 test('the name search ignores accents and case', function (): void {
     $team = Team::factory()->create();
     $jose = Student::factory()->create(['team_id' => $team->id, 'full_name' => 'José da Conceição']);

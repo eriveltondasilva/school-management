@@ -20,6 +20,14 @@ test('phone and cpf of a guardian are stored encrypted', function (): void {
         ->and($reloaded->cpf)->toBe('12345678909');
 });
 
+test('phone and cpf stay out of the serialized guardian', function (): void {
+    $guardian = Guardian::factory()->create(['phone' => '(82) 99999-0000', 'cpf' => '12345678909'])->fresh();
+
+    $exposed = array_intersect(['phone', 'cpf'], array_keys($guardian->toArray()));
+
+    expect($exposed)->toBe([]);
+});
+
 test('the guardian flags and position are cast', function (): void {
     $guardian = Guardian::factory()->affiliation(2)->create()->fresh();
 

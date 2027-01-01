@@ -8,6 +8,7 @@ use App\Enums\EnrollmentOutcome;
 use App\Enums\EnrollmentStatus;
 use App\Enums\FailureReason;
 use App\Models\Concerns\BelongsToTeam;
+use Carbon\CarbonImmutable;
 use Database\Factories\EnrollmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,29 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property int $team_id
+ * @property int $student_id
+ * @property int $classroom_id
+ * @property int $academic_year_id
+ * @property EnrollmentStatus $status
+ * @property CarbonImmutable $enrolled_on
+ * @property CarbonImmutable|null $left_on
+ * @property EnrollmentOutcome|null $outcome
+ * @property EnrollmentOutcome|null $calculated_outcome
+ * @property FailureReason|null $failure_reason
+ * @property string|null $outcome_override_reason
+ * @property int|null $outcome_override_by
+ * @property CarbonImmutable|null $outcome_override_at
+ * @property string|null $final_attendance_percentage
+ * @property int|null $imported_attendance_present
+ * @property int|null $imported_attendance_total
+ * @property string|null $origin_school_name
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
+ */
 // The year result (outcome, calculated_outcome, failure_reason, override and final attendance) is not fillable:
 // only the closing and override actions may write it, by direct assignment.
 #[Fillable([
@@ -72,12 +96,12 @@ final class Enrollment extends Model
     {
         return [
             'status' => EnrollmentStatus::class,
-            'enrolled_on' => 'date',
-            'left_on' => 'date',
+            'enrolled_on' => 'immutable_date',
+            'left_on' => 'immutable_date',
             'outcome' => EnrollmentOutcome::class,
             'calculated_outcome' => EnrollmentOutcome::class,
             'failure_reason' => FailureReason::class,
-            'outcome_override_at' => 'datetime',
+            'outcome_override_at' => 'immutable_datetime',
             // A string ("92.50"), never a float: grade math is exact (plan 04).
             'final_attendance_percentage' => 'decimal:2',
             'imported_attendance_present' => 'integer',
