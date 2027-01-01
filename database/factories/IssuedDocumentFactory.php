@@ -10,7 +10,7 @@ use App\Models\Enrollment;
 use App\Models\IssuedDocument;
 use App\Models\Student;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class IssuedDocumentFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * A transcript. Use reportCard() for a report card.
      *
@@ -32,7 +34,7 @@ final class IssuedDocumentFactory extends Factory
             'student_id' => $this->createStudent(...),
             'enrollment_id' => null,
             'academic_period_id' => null,
-            'issued_by' => User::factory(),
+            'issued_by' => $this->createAdmin(...),
             'issued_at' => now(),
             'snapshot' => ['school' => ['name' => fake()->company()], 'signatories' => []],
             'file_path' => 'documents/'.fake()->uuid().'.pdf',

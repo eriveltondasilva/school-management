@@ -17,6 +17,13 @@ test('a factory da entrada da grade monta grade, turma, horário e disciplina co
     expect($entry->classroom_id)->toBe($timetableClassroomId);
 });
 
+test('a factory cria várias entradas da grade na mesma escola', function (): void {
+    $first = TimetableEntry::factory()->create();
+    $second = TimetableEntry::factory()->create(['team_id' => $first->team_id]);
+
+    expect($second->lesson_slot_id)->not->toBe($first->lesson_slot_id);
+});
+
 test('a factory do horário calcula os horários pelo número da aula', function (): void {
     $slot = LessonSlot::factory()->lesson(3)->create();
 

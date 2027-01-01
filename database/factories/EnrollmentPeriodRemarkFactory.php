@@ -7,7 +7,7 @@ namespace Database\Factories;
 use App\Models\Enrollment;
 use App\Models\EnrollmentPeriodRemark;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Database\Factories\Concerns\ResolvesAcademicPeriod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class EnrollmentPeriodRemarkFactory extends Factory
 {
-    use ResolvesAcademicPeriod;
+    use CreatesSchoolMembers, ResolvesAcademicPeriod;
 
     /**
      * @return array<string, mixed>
@@ -32,7 +32,7 @@ final class EnrollmentPeriodRemarkFactory extends Factory
                 (int) DB::table('enrollments')->where('id', $attributes['enrollment_id'])->value('classroom_id'),
             ),
             'text' => fake()->paragraph(),
-            'written_by' => User::factory(),
+            'written_by' => $this->createTeacher(...),
         ];
     }
 }

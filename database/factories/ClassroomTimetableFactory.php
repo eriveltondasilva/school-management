@@ -7,7 +7,7 @@ namespace Database\Factories;
 use App\Models\Classroom;
 use App\Models\ClassroomTimetable;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 final class ClassroomTimetableFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * @return array<string, mixed>
      */
@@ -28,7 +30,7 @@ final class ClassroomTimetableFactory extends Factory
                 ->id,
             'valid_from' => '2026-02-02',
             'valid_until' => null,
-            'created_by' => User::factory(),
+            'created_by' => $this->createAdmin(...),
         ];
     }
 }

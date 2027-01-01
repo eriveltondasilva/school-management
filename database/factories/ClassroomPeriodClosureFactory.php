@@ -7,7 +7,7 @@ namespace Database\Factories;
 use App\Models\Classroom;
 use App\Models\ClassroomPeriodClosure;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Database\Factories\Concerns\ResolvesAcademicPeriod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 final class ClassroomPeriodClosureFactory extends Factory
 {
-    use ResolvesAcademicPeriod;
+    use CreatesSchoolMembers, ResolvesAcademicPeriod;
 
     /**
      * @return array<string, mixed>
@@ -31,7 +31,7 @@ final class ClassroomPeriodClosureFactory extends Factory
                 (int) $attributes['classroom_id'],
             ),
             'closed_at' => '2026-04-20 12:00:00',
-            'closed_by' => User::factory(),
+            'closed_by' => $this->createAdmin(...),
         ];
     }
 }

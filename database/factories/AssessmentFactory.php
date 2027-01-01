@@ -10,7 +10,7 @@ use App\Models\Assessment;
 use App\Models\Classroom;
 use App\Models\ClassroomSubject;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class AssessmentFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * @return array<string, mixed>
      */
@@ -46,7 +48,7 @@ final class AssessmentFactory extends Factory
                 ->value('start_date') ?? '2026-12-10',
             'weight' => '1.00',
             'type' => AssessmentType::Regular,
-            'created_by' => User::factory(),
+            'created_by' => $this->createTeacher(...),
         ];
     }
 

@@ -70,11 +70,15 @@ final class UserFactory extends Factory
      */
     public function teacherIn(int $teamId): static
     {
-        return $this->afterCreating(function (User $user) use ($teamId): void {
-            Team::query()->findOrFail($teamId)->members()->attach($user, [
-                'role' => TeamRole::Teacher->value,
-            ]);
-        });
+        return $this->memberOf($teamId, TeamRole::Teacher);
+    }
+
+    /**
+     * Also make the user an admin of an existing school.
+     */
+    public function adminIn(int $teamId): static
+    {
+        return $this->memberOf($teamId, TeamRole::Admin);
     }
 
     /**
@@ -110,4 +114,13 @@ final class UserFactory extends Factory
         ]);
     }
     /* @end-chisel-2fa */
+
+    private function memberOf(int $teamId, TeamRole $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($teamId, $role): void {
+            Team::query()->findOrFail($teamId)->members()->attach($user, [
+                'role' => $role->value,
+            ]);
+        });
+    }
 }

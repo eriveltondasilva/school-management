@@ -8,7 +8,7 @@ use App\Models\Assessment;
 use App\Models\AssessmentResult;
 use App\Models\Enrollment;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class AssessmentResultFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * @return array<string, mixed>
      */
@@ -34,7 +36,7 @@ final class AssessmentResultFactory extends Factory
             'score' => '7.00',
             'concept_id' => null,
             'excused' => false,
-            'recorded_by' => User::factory(),
+            'recorded_by' => $this->createTeacher(...),
         ];
     }
 

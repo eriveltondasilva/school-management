@@ -32,7 +32,8 @@ final class EnrollmentFactory extends Factory
             'classroom_id' => $this->createClassroom(...),
             'academic_year_id' => $this->resolveAcademicYear(...),
             'status' => EnrollmentStatus::Active,
-            'enrolled_on' => today(),
+            // Same calendar as the other factories: attendances and assessments are dated in 2026.
+            'enrolled_on' => '2026-02-02',
         ];
     }
 

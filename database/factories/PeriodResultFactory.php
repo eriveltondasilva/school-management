@@ -7,11 +7,11 @@ namespace Database\Factories;
 use App\Enums\PeriodResultSource;
 use App\Models\ClassroomSubject;
 use App\Models\Enrollment;
-use App\Models\GradingSchemeConcept;
 use App\Models\PeriodResult;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Database\Factories\Concerns\ResolvesAcademicPeriod;
+use Database\Factories\Concerns\ResolvesConceptEnrollment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class PeriodResultFactory extends Factory
 {
-    use ResolvesAcademicPeriod;
+    use CreatesSchoolMembers, ResolvesAcademicPeriod, ResolvesConceptEnrollment;
 
     /**
      * @return array<string, mixed>
@@ -50,13 +50,18 @@ final class PeriodResultFactory extends Factory
         ];
     }
 
+    /**
+     * Also replaces the enrollment with one of a concept classroom. An enrollment passed to
+     * create() wins, and its classroom must use a concept scheme.
+     */
     public function concept(): static
     {
         return $this->state(fn (): array => [
+            'enrollment_id' => $this->createConceptEnrollment(...),
             'average' => null,
             'score' => null,
-            'concept_id' => fn (array $attributes): int => GradingSchemeConcept::factory()->create(['team_id' => $attributes['team_id']])->id,
-            'recorded_by' => User::factory(),
+            'concept_id' => $this->resolveConcept(...),
+            'recorded_by' => $this->createTeacher(...),
         ]);
     }
 
@@ -70,7 +75,7 @@ final class PeriodResultFactory extends Factory
         return $this->state(fn (): array => [
             'source' => PeriodResultSource::Imported,
             'average' => null,
-            'imported_by' => User::factory(),
+            'imported_by' => $this->createAdmin(...),
         ]);
     }
 

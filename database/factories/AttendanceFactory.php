@@ -10,7 +10,7 @@ use App\Models\Attendance;
 use App\Models\ClassroomSubject;
 use App\Models\Enrollment;
 use App\Models\Team;
-use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class AttendanceFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * A present student in a daily roll call.
      *
@@ -35,7 +37,7 @@ final class AttendanceFactory extends Factory
             'justified_reason' => null,
             'subject_id' => null,
             'lesson_number' => null,
-            'recorded_by' => User::factory(),
+            'recorded_by' => $this->createTeacher(...),
         ];
     }
 

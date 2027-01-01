@@ -10,6 +10,7 @@ use App\Models\ClassroomSubject;
 use App\Models\LessonException;
 use App\Models\Team;
 use App\Models\User;
+use Database\Factories\Concerns\CreatesSchoolMembers;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 final class LessonExceptionFactory extends Factory
 {
+    use CreatesSchoolMembers;
+
     /**
      * @return array<string, mixed>
      */
@@ -37,7 +40,7 @@ final class LessonExceptionFactory extends Factory
             'type' => LessonExceptionType::Cancelled,
             'substitute_user_id' => null,
             'reason' => null,
-            'created_by' => User::factory(),
+            'created_by' => $this->createAdmin(...),
         ];
     }
 
@@ -57,7 +60,7 @@ final class LessonExceptionFactory extends Factory
             'type' => LessonExceptionType::Substituted,
             'substitute_user_id' => match (true) {
                 $substitute instanceof User => $substitute->id,
-                $substitute === null => User::factory(),
+                $substitute === null => $this->createTeacher(...),
                 default => $substitute,
             },
         ]);
