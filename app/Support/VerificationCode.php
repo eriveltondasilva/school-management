@@ -7,9 +7,9 @@ namespace App\Support;
 final class VerificationCode
 {
     // Crockford Base32: no I, L, O or U, because the code is typed from paper.
-    private const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    private const string ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-    private const LENGTH = 12;
+    private const int LENGTH = 12;
 
     public static function generate(): string
     {
