@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Team;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -234,3 +235,42 @@ test('lesson_exceptions: a disciplina tem de pertencer à turma, da mesma escola
     expectForeignKeyViolation(fn () => insertLessonException($teamId, $classroomId, $subjectOutsideClassroomId));
     expectForeignKeyViolation(fn () => insertLessonException($teamId, $otherClassroomId, $otherSubjectId));
 });
+
+test('turma e usuários referenciados pela grade e pelas exceções não podem ser apagados', function (string $constraint, Closure $arrange): void {
+    $target = $arrange(timetableScenario());
+
+    expectRestrictViolation(fn () => $target->delete(), $constraint);
+})->with([
+    'turma com grade' => ['classroom_timetables_team_id_classroom_id_foreign', function (array $scenario): Builder {
+        $classroomId = insertClassroom($scenario['teamId'], $scenario['yearId']);
+        insertClassroomTimetable($scenario['teamId'], $classroomId);
+
+        return DB::table('classrooms')->where('id', $classroomId);
+    }],
+    'quem criou a grade' => ['classroom_timetables_created_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertClassroomTimetable($scenario['teamId'], $scenario['classroomId'], ['created_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'disciplina da turma com exceção' => ['lesson_exceptions_team_id_classroom_id_subject_id_foreign', function (array $scenario): Builder {
+        insertLessonException($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId']);
+
+        return DB::table('classroom_subjects')->where('classroom_id', $scenario['classroomId']);
+    }],
+    'quem criou a exceção' => ['lesson_exceptions_created_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertLessonException($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId'], ['created_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'substituto' => ['lesson_exceptions_substitute_user_id_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertLessonException($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId'], [
+            'type' => 'substituted',
+            'substitute_user_id' => $userId,
+        ]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+]);

@@ -7,6 +7,7 @@ use App\Models\EnrollmentPeriodRemark;
 use App\Models\PeriodResult;
 use App\Models\SubjectResult;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 function insertPeriodResult(array $scenario, array $overrides = []): int
@@ -99,6 +100,16 @@ test('period_results recusa combinações inválidas', function (string $constra
         'average' => null, 'score' => null, 'concept_id' => conceptFor($scenario),
     ]],
     'rascunho numérico' => ['draft', fn (): array => ['closed_at' => null]],
+    'rascunho importado' => ['draft', fn (): array => [
+        'source' => 'imported', 'average' => null, 'imported_by' => insertUser(), 'closed_at' => null,
+    ]],
+    'rascunho dispensado' => ['draft', fn (): array => [
+        'source' => 'exempt', 'average' => null, 'score' => null, 'closed_at' => null,
+    ]],
+    'rascunho copiado' => ['draft', fn (array $scenario): array => [
+        'source' => 'carried_over', 'original_source' => 'calculated', 'average' => null, 'score' => null,
+        'concept_id' => conceptFor($scenario), 'recorded_by' => insertUser(), 'closed_at' => null,
+    ]],
 ]);
 
 test('period_results aceita rascunho de conceito', function (): void {
@@ -182,4 +193,108 @@ test('factories criam linhas válidas', function (Model $model): void {
     'rascunho anual' => fn () => SubjectResult::factory()->conceptDraft()->create(),
     'fechamento' => fn () => ClassroomPeriodClosure::factory()->create(),
     'parecer' => fn () => EnrollmentPeriodRemark::factory()->create(),
+    'conceito fechado' => fn () => PeriodResult::factory()->concept()->create(),
+    'conceito copiado' => fn () => PeriodResult::factory()->concept()->carriedOver()->create(),
+    'anual por conceito' => fn () => SubjectResult::factory()->concept()->create(),
+]);
+
+test('disciplina, período e conceito de outra escola são recusados', function (Closure $insert): void {
+    $scenario = insertClassroomScenario();
+    $other = insertClassroomScenario();
+
+    expectForeignKeyViolation(fn () => $insert($scenario, $other));
+})->with([
+    'period_results: disciplina' => [fn (array $scenario, array $other): int => insertPeriodResult($scenario, ['subject_id' => $other['subjectId']])],
+    'period_results: período' => [fn (array $scenario, array $other): int => insertPeriodResult($scenario, ['academic_period_id' => $other['periodId']])],
+    'period_results: conceito' => [fn (array $scenario, array $other): int => insertPeriodResult($scenario, [
+        'average' => null, 'score' => null, 'concept_id' => conceptFor($other), 'recorded_by' => insertUser(),
+    ])],
+    'subject_results: disciplina' => [fn (array $scenario, array $other): int => insertSubjectResult($scenario, ['subject_id' => $other['subjectId']])],
+    'subject_results: conceito' => [fn (array $scenario, array $other): int => insertSubjectResult($scenario, [
+        'annual_average' => null, 'final_score' => null, 'concept_id' => conceptFor($other), 'recorded_by' => insertUser(),
+    ])],
+    'fechamento: período' => [fn (array $scenario, array $other): int => insertPeriodClosure($scenario, ['academic_period_id' => $other['periodId']])],
+    'parecer: período' => [fn (array $scenario, array $other): int => insertPeriodRemark($scenario, ['academic_period_id' => $other['periodId']])],
+]);
+
+test('o que o fechamento referencia não pode ser apagado', function (string $constraint, Closure $arrange): void {
+    $target = $arrange(insertClassroomScenario());
+
+    expectRestrictViolation(fn () => $target->delete(), $constraint);
+})->with([
+    'period_results: matrícula' => ['period_results_team_id_enrollment_id_foreign', function (array $scenario): Builder {
+        insertPeriodResult($scenario);
+
+        return DB::table('enrollments')->where('id', $scenario['enrollmentId']);
+    }],
+    'period_results: disciplina' => ['period_results_team_id_subject_id_foreign', function (array $scenario): Builder {
+        $subjectId = insertSubject($scenario['teamId']);
+        insertPeriodResult($scenario, ['subject_id' => $subjectId]);
+
+        return DB::table('subjects')->where('id', $subjectId);
+    }],
+    'period_results: conceito' => ['period_results_team_id_concept_id_foreign', function (array $scenario): Builder {
+        $conceptId = conceptFor($scenario);
+        insertPeriodResult($scenario, ['average' => null, 'score' => null, 'concept_id' => $conceptId, 'recorded_by' => insertUser()]);
+
+        return DB::table('grading_scheme_concepts')->where('id', $conceptId);
+    }],
+    'period_results: autor' => ['period_results_recorded_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertPeriodResult($scenario, ['recorded_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'subject_results: matrícula' => ['subject_results_team_id_enrollment_id_foreign', function (array $scenario): Builder {
+        insertSubjectResult($scenario);
+
+        return DB::table('enrollments')->where('id', $scenario['enrollmentId']);
+    }],
+    'subject_results: disciplina' => ['subject_results_team_id_subject_id_foreign', function (array $scenario): Builder {
+        $subjectId = insertSubject($scenario['teamId']);
+        insertSubjectResult($scenario, ['subject_id' => $subjectId]);
+
+        return DB::table('subjects')->where('id', $subjectId);
+    }],
+    'subject_results: conceito' => ['subject_results_team_id_concept_id_foreign', function (array $scenario): Builder {
+        $conceptId = conceptFor($scenario);
+        insertSubjectResult($scenario, ['annual_average' => null, 'final_score' => null, 'concept_id' => $conceptId, 'recorded_by' => insertUser()]);
+
+        return DB::table('grading_scheme_concepts')->where('id', $conceptId);
+    }],
+    'subject_results: autor' => ['subject_results_recorded_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertSubjectResult($scenario, ['recorded_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'period_results: quem importou' => ['period_results_imported_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertPeriodResult($scenario, ['source' => 'imported', 'average' => null, 'imported_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'fechamento: turma' => ['classroom_period_closures_team_id_classroom_id_foreign', function (array $scenario): Builder {
+        $classroomId = insertClassroom($scenario['teamId'], $scenario['academicYearId']);
+        insertPeriodClosure($scenario, ['classroom_id' => $classroomId]);
+
+        return DB::table('classrooms')->where('id', $classroomId);
+    }],
+    'fechamento: quem fechou' => ['classroom_period_closures_closed_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertPeriodClosure($scenario, ['closed_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+    'parecer: matrícula' => ['enrollment_period_remarks_team_id_enrollment_id_foreign', function (array $scenario): Builder {
+        insertPeriodRemark($scenario);
+
+        return DB::table('enrollments')->where('id', $scenario['enrollmentId']);
+    }],
+    'parecer: quem escreveu' => ['enrollment_period_remarks_written_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertPeriodRemark($scenario, ['written_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
 ]);

@@ -323,3 +323,15 @@ test('route model binding of an enrollment runs with the school of the route', f
         ->getJson("/{$team->slug}/enrollment-probe/{$foreign->id}")
         ->assertNotFound();
 });
+
+test('the user who overrode a result cannot be deleted', function (): void {
+    $school = enrollmentSchool();
+    $userId = insertUser();
+    insertEnrollment($school['teamId'], $school['studentId'], $school['classroomId'], $school['academicYearId'], [
+        'outcome_override_reason' => 'Decisão da direção',
+        'outcome_override_by' => $userId,
+        'outcome_override_at' => now(),
+    ]);
+
+    expectRestrictViolation(fn () => DB::table('users')->where('id', $userId)->delete(), 'enrollments_outcome_override_by_foreign');
+});

@@ -122,3 +122,14 @@ test('o model gera o código e a factory monta o boletim na escola da matrícula
             ->and($document->verification_code)->toMatch('/^[0-9A-HJKMNP-TV-Z]{12}$/');
     });
 });
+
+test('o tipo do documento é válido e quem emitiu não pode ser apagado', function (): void {
+    ['teamId' => $teamId, 'studentId' => $studentId] = insertDocumentScenario();
+
+    expectCheckViolation(fn () => insertIssuedDocument($teamId, $studentId, ['type' => 'diploma']), 'issued_documents_type_check');
+
+    $userId = insertUser();
+    insertIssuedDocument($teamId, $studentId, ['issued_by' => $userId]);
+
+    expectRestrictViolation(fn () => DB::table('users')->where('id', $userId)->delete(), 'issued_documents_issued_by_foreign');
+});

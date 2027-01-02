@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Assessment;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 test('só a recuperação final dispensa o período', function (): void {
     ['teamId' => $team, 'classroomId' => $classroom, 'subjectId' => $subject, 'periodId' => $period] = insertClassroomScenario();
@@ -51,3 +53,34 @@ test('a factory reaproveita o período do ano', function (): void {
     expect($second->academic_period_id)->toBe($first->academic_period_id)
         ->and($final->academic_period_id)->toBeNull();
 });
+
+test('o tipo da avaliação é válido', function (): void {
+    ['teamId' => $team, 'classroomId' => $classroom, 'subjectId' => $subject, 'periodId' => $period] = insertClassroomScenario();
+
+    expectCheckViolation(fn () => insertAssessment($team, $classroom, $subject, $period, ['type' => 'quiz']), 'assessments_type_check');
+});
+
+test('o que a avaliação referencia não pode ser apagado', function (string $constraint, Closure $arrange): void {
+    $target = $arrange(insertClassroomScenario());
+
+    expectRestrictViolation(fn () => $target->delete(), $constraint);
+})->with([
+    'disciplina da turma' => ['assessments_team_id_classroom_id_subject_id_foreign', function (array $scenario): Builder {
+        insertAssessment($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId'], $scenario['periodId']);
+
+        return DB::table('classroom_subjects')->where('classroom_id', $scenario['classroomId']);
+    }],
+    'período' => ['assessments_team_id_academic_period_id_foreign', function (array $scenario): Builder {
+        insertAssessment($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId'], $scenario['periodId']);
+
+        return DB::table('academic_periods')->where('id', $scenario['periodId']);
+    }],
+    'quem criou' => ['assessments_created_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertAssessment($scenario['teamId'], $scenario['classroomId'], $scenario['subjectId'], $scenario['periodId'], [
+            'created_by' => $userId,
+        ]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+]);

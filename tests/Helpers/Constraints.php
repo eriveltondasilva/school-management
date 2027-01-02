@@ -43,9 +43,9 @@ function expectForeignKeyViolation(callable $statement): void
 }
 
 // ON DELETE RESTRICT (restrictOnDelete) reports 23001, not the 23503 of an insert that breaks a foreign key.
-function expectRestrictViolation(callable $statement): void
+function expectRestrictViolation(callable $statement, ?string $constraint = null): void
 {
-    expectDatabaseRejection('23001', $statement);
+    expectDatabaseRejection('23001', $statement, $constraint);
 }
 
 function expectCheckViolation(callable $statement, ?string $constraint = null): void

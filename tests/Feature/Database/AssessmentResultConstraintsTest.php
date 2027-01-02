@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\AssessmentResult;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
@@ -63,3 +64,49 @@ test('a factory gera resultado na turma da avaliação', function (): void {
 
     expect($result->classroom_id)->toBe(DB::table('assessments')->where('id', $result->assessment_id)->value('classroom_id'));
 });
+
+test('não aceita avaliação nem matrícula de outra escola', function (): void {
+    ['teamId' => $team, 'classroomId' => $classroom, 'enrollmentId' => $enrollment] = $this->scenario;
+    $other = insertClassroomScenario();
+    $otherAssessmentId = insertAssessment($other['teamId'], $other['classroomId'], $other['subjectId'], $other['periodId']);
+
+    expectForeignKeyViolation(fn () => insertAssessmentResult($team, $classroom, $otherAssessmentId, $enrollment));
+    expectForeignKeyViolation(fn () => insertAssessmentResult($team, $classroom, $this->assessmentId, $other['enrollmentId']));
+});
+
+test('o que o resultado referencia não pode ser apagado', function (string $constraint, Closure $arrange): void {
+    $target = $arrange($this->scenario, $this->assessmentId);
+
+    expectRestrictViolation(fn () => $target->delete(), $constraint);
+})->with([
+    'matrícula' => [
+        'assessment_results_team_id_classroom_id_enrollment_id_foreign',
+        function (array $scenario, int $assessmentId): Builder {
+            insertAssessmentResult($scenario['teamId'], $scenario['classroomId'], $assessmentId, $scenario['enrollmentId']);
+
+            return DB::table('enrollments')->where('id', $scenario['enrollmentId']);
+        },
+    ],
+    'conceito' => [
+        'assessment_results_team_id_concept_id_foreign',
+        function (array $scenario, int $assessmentId): Builder {
+            $conceptId = insertSchemeConcept($scenario['teamId'], insertGradingScheme($scenario['teamId']));
+            insertAssessmentResult($scenario['teamId'], $scenario['classroomId'], $assessmentId, $scenario['enrollmentId'], [
+                'concept_id' => $conceptId,
+            ]);
+
+            return DB::table('grading_scheme_concepts')->where('id', $conceptId);
+        },
+    ],
+    'quem lançou' => [
+        'assessment_results_recorded_by_foreign',
+        function (array $scenario, int $assessmentId): Builder {
+            $userId = insertUser();
+            insertAssessmentResult($scenario['teamId'], $scenario['classroomId'], $assessmentId, $scenario['enrollmentId'], [
+                'recorded_by' => $userId,
+            ]);
+
+            return DB::table('users')->where('id', $userId);
+        },
+    ],
+]);

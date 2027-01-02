@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Attendance;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 test('a chamada diária não repete o aluno na data', function (): void {
     ['teamId' => $team, 'classroomId' => $classroom, 'enrollmentId' => $enrollment] = insertClassroomScenario();
@@ -61,3 +63,39 @@ test('a factory gera chamadas coerentes e esconde a justificativa', function ():
         ->and($attendance->getAttributes())->toHaveKey('justified_reason')
         ->and($attendance->getHidden())->toContain('justified_reason');
 });
+
+test('o status é válido e o número da aula começa em 1', function (): void {
+    ['teamId' => $team, 'classroomId' => $classroom, 'enrollmentId' => $enrollment, 'subjectId' => $subject] = insertClassroomScenario();
+
+    expectCheckViolation(fn () => insertAttendance($team, $classroom, $enrollment, ['status' => 'late']), 'attendances_status_check');
+    expectCheckViolation(
+        fn () => insertAttendance($team, $classroom, $enrollment, ['subject_id' => $subject, 'lesson_number' => 0]),
+        'attendances_lesson_number_check',
+    );
+});
+
+test('o que a chamada referencia não pode ser apagado', function (string $constraint, Closure $arrange): void {
+    $target = $arrange(insertClassroomScenario());
+
+    expectRestrictViolation(fn () => $target->delete(), $constraint);
+})->with([
+    'matrícula' => ['attendances_team_id_classroom_id_enrollment_id_foreign', function (array $scenario): Builder {
+        insertAttendance($scenario['teamId'], $scenario['classroomId'], $scenario['enrollmentId']);
+
+        return DB::table('enrollments')->where('id', $scenario['enrollmentId']);
+    }],
+    'disciplina da turma' => ['attendances_team_id_classroom_id_subject_id_foreign', function (array $scenario): Builder {
+        insertAttendance($scenario['teamId'], $scenario['classroomId'], $scenario['enrollmentId'], [
+            'subject_id' => $scenario['subjectId'],
+            'lesson_number' => 1,
+        ]);
+
+        return DB::table('classroom_subjects')->where('classroom_id', $scenario['classroomId']);
+    }],
+    'quem lançou' => ['attendances_recorded_by_foreign', function (array $scenario): Builder {
+        $userId = insertUser();
+        insertAttendance($scenario['teamId'], $scenario['classroomId'], $scenario['enrollmentId'], ['recorded_by' => $userId]);
+
+        return DB::table('users')->where('id', $userId);
+    }],
+]);
