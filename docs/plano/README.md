@@ -72,3 +72,5 @@ As 10 etapas estão concluídas.
 - Frequência: casas decimais na exibição, e se `final_attendance_percentage` é gravado já truncado para baixo.
 - Bibliotecas de PDF e de QR Code.
 - Haverá rota pública para conferir o código de verificação?
+- Boletim após troca de turma: como saem o parecer e o `origin_school_name` da matrícula anterior (`changed_classroom`)?
+

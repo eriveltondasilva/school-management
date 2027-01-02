@@ -87,6 +87,6 @@ As seções trazem o modelo e o que o banco garante; a última lista o que só a
 - Checar o fechamento na mesma transação da gravação, depois de um `sharedLock()` na turma; sem o lock, um lançamento pode passar durante o fechamento.
 
 **Fechamento e resultado**
-- Período do ano da turma; conceito do esquema da turma.
+- Período do ano da turma, disciplina da matriz da turma e conceito do esquema da turma.
 - `subject_results` só para matrícula `active`.
 - `origin_school_name` obrigatório quando houver `imported`.

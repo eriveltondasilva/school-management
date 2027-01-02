@@ -41,7 +41,7 @@ As seções trazem o modelo e o que o banco garante; a última lista o que só a
 - `subjects`: `curriculum_part` é `base_nacional` | `diversificada`; `counts_for_approval` padrão true. Com `false`, a disciplina recebe nota e sai no boletim, mas não bloqueia aprovação.
 - `grade_level_subjects` é o modelo da série (`annual_hours` em horas-relógio inteiras, CHECK `> 0`).
 - Ao criar a turma, o modelo é copiado para `classroom_subjects` (inclui `counts_for_approval` e `annual_hours`). Mudar o modelo da série não afeta turmas existentes (a UI avisa).
-- A turma pode ganhar disciplina depois. Remover é bloqueado se houver qualquer registro que a use (avaliação, atribuição, grade, chamada, exceção).
+- A turma pode ganhar disciplina depois. Remover é bloqueado se houver qualquer registro que a use (avaliação, atribuição, grade, chamada, exceção, resultado de período ou anual).
 
 ## Professores e turmas
 

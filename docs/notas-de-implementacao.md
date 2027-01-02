@@ -6,8 +6,8 @@ Registro vivo do que muda entre chats: estado do projeto, ambiente e descobertas
 
 ## Estado atual
 
-- Laravel 13.49, PHP 8.5, PostgreSQL 18. Concluídos: kit adaptado, área `admin/schools`, etapas 1 a 10 das migrations e revisão das etapas 1 a 5.
-- **Próximo passo:** revisar as etapas 6 a 10 (`docs/revisao/prompt-revisao-etapas-6-10.md`) e corrigir o que o consolidado apontar. Depois, Actions e telas do calendário.
+- Laravel 13.49, PHP 8.5, PostgreSQL 18. Concluídos: kit adaptado, área `admin/schools`, etapas 1 a 10 das migrations e revisão das etapas 1 a 10, com as correções.
+- **Próximo passo:** Actions e telas do calendário.
 - **Pendências** (as validações das Actions estão no fim de cada arquivo de domínio):
     - Rótulos em PT-BR: `TeamRole::label()` devolve "Admin"/"Teacher", e a UI do kit e as mensagens `__()` estão em inglês. As páginas novas (`admin/schools`, `auth/accept-invitation`, `auth/no-school`) já estão em PT-BR.
     - Gravar a auditoria: a tabela existe, falta a Action que escreve (inclusive nas ações do super_admin já prontas).
