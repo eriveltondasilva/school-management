@@ -123,7 +123,8 @@
             "@db:schema",
             "@lint:fix",
             "@check"
-        ]
+        ],
+        "review:bundle": "@php .scripts/bundle-review-files.php"
     },
     "scripts-descriptions": {
         "setup": "Install dependencies, create .env, migrate and build assets.",
@@ -140,7 +141,8 @@
         "db:schema": "Migrate the dev database and regenerate docs/database/schema.*.",
         "stage:done": "Close a migrations stage: db:schema, lint:fix and check.",
         "dev:admin": "Create (or promote) the development super admin.",
-        "db:fresh": "Recreate the dev database and the development super admin."
+        "db:fresh": "Recreate the dev database and the development super admin.",
+        "review:bundle": "Review the contents of the generated bundle files."
     },
     "extra": {
         "laravel": {
