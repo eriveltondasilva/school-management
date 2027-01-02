@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 $bundles = [
+    'actions.txt' => 'app/Actions',
+    'controllers.txt' => 'app/Http/Controllers',
+    'enums.txt' => 'app/Enums',
     'factories.txt' => 'database/factories',
     'migrations.txt' => 'database/migrations',
-    'tests.txt' => 'tests/',
+    'models.txt' => 'app/Models',
+    'tests.txt' => 'tests',
 ];
 
-$outputDirectory = '.scripts/outputs/';
+$outputDirectory = '.scripts/outputs';
 
 if (! is_dir($outputDirectory)) {
     mkdir($outputDirectory, recursive: true);
@@ -42,7 +46,7 @@ foreach ($bundles as $output => $directory) {
         $content .= "===== {$path} =====".PHP_EOL.file_get_contents($path).PHP_EOL;
     }
 
-    $output = $outputDirectory.$output;
+    $output = $outputDirectory.'/'.$output;
 
     file_put_contents($output, $content);
 
